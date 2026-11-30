@@ -72,6 +72,18 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-depth-cleanup-2C-1 - the doc registry admits the two live docs it missed
+
+- docs/MASTER-ASSET-GOVERNANCE.md had no registry row despite the
+  index law ("add to this index") and the root README citing it as
+  the asset-governance standard; it joins the Licensing & Trademark
+  table next to TRADEMARK.md.
+- The meta-docs line lists the root-level policy docs but skipped
+  SECURITY.md, the private vulnerability-reporting policy every
+  GitHub repo surfaces; it is listed now.
+- Verified: both rows point at tracked files, and the docs-audit
+  reference and stale-path sections stay green.
+
 ### fix: night-depth-cleanup-2C-1 - the CI workflow table and the ten-minute law tell the whole truth
 
 - The kani row enumerated three of the four proof harnesses; the
