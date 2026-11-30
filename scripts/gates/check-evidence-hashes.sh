@@ -97,7 +97,7 @@ if command -v b3sum >/dev/null 2>&1; then
 		cat "${EVIDENCE_DIR}/.verify-b3.out"
 		fail_line "BLAKE3 lane mismatch - regenerate with scripts/dev/generate-evidence-manifests.sh after a documented change, or restore the bytes"
 	fi
-elif python3 - "${REPO_ROOT}" <<'PYEOF'; then
+elif python3 - "${REPO_ROOT}" <<'PYEOF'
 import importlib.util
 import sys
 from pathlib import Path
@@ -124,6 +124,7 @@ print("  BLAKE3 lane (in-repo mirror): %d/%d files OK" % (checked - failures, ch
 print("  (official b3sum not on PATH - the mirror is the pinned fallback)")
 sys.exit(1 if failures else 0)
 PYEOF
+then
 	echo ""
 else
 	fail_line "BLAKE3 lane mismatch (mirror fallback failed)"
@@ -138,7 +139,7 @@ else
 fi
 
 # 4. The SHAKE256 lane (explicit 512-bit output, recomputed per file).
-if (cd "${EVIDENCE_DIR}" && python3 - <<'PYEOF'); then
+if (cd "${EVIDENCE_DIR}" && python3 - <<'PYEOF')
 import hashlib
 import sys
 
@@ -159,6 +160,7 @@ with open("manifests/SHAKE256-512SUMS", encoding="utf-8") as fh:
 print("  SHAKE256 lane: %d/%d files OK" % (checked - failures, checked))
 sys.exit(1 if failures else 0)
 PYEOF
+then
 	:
 else
 	fail_line "SHAKE256 lane mismatch"

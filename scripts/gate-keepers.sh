@@ -907,7 +907,8 @@ fi
 # sleeps behind a missing tool.
 if command -v python3 >/dev/null 2>&1 && command -v sha512sum >/dev/null 2>&1; then
 	if bash scripts/gates/check-evidence-hashes.sh; then
-		pass "evidence hashes"
+		PASS=$((PASS + 1))
+		info "evidence hashes: all three lanes verify and the frozen master is intact"
 	else
 		fail "evidence hashes"
 	fi
