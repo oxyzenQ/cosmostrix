@@ -72,6 +72,23 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-depth-cleanup-2C-1 - the incubator README counts catch up to the engine they describe
+
+- The subsystem table still carried the 2026-08-19 relocation-era
+  figures (cloud ~6,000, frame.rs 404, terminal ~1,500, runtime.rs
+  312) while the engine has tripled since: measured with wc -l,
+  cloud/ is 33,913 lines, frame.rs 502, terminal/ 3,224, runtime.rs
+  331, and the directory total is 38,032 - so the "~8K LOC" prose
+  claim became "~38K LOC".
+- The re-export call-site census drifted the same way: 54/44/17/109
+  (= 224) became 49/61/31/70 (= 211) as call sites migrated; the
+  sentence now carries the measured numbers.
+- The incubator's own size claim at the top of the file (~200 LOC)
+  was measured at 626 lines across four files and now reads ~630.
+  The dated rename-history entries keep their era figures verbatim.
+- Verified: every number re-measured with wc -l and grep counts in
+  the same pass, not copied from the old text.
+
 ### fix: night-depth-cleanup-2C-1 - the doc registry admits the two live docs it missed
 
 - docs/MASTER-ASSET-GOVERNANCE.md had no registry row despite the

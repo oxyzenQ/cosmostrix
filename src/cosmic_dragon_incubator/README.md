@@ -16,7 +16,7 @@ The directory name `cosmic_dragon_incubator/` is intentionally distinct
 from the substantive dragon engines (`cosmic_dragon_engine/`,
 `chroma_dragon_engine/`, `crystal_dragon_engine/`). Those contain
 thousands of LOC of production code; this directory contains experimental
-/ concluded work only (~200 LOC).
+/ concluded work only (~630 LOC).
 
 The actual Cosmic Dragon rendering engine code lives at
 `src/engine/cosmic_dragon_engine/` with 4 subsystems:
@@ -46,16 +46,16 @@ was overturned by owner mandate on 2026-08-19 to make the engine's
 substantive status explicit and align directory naming with the other
 dragon engines.
 
-| Subsystem                                | LOC    | Role                                                                  |
-|------------------------------------------|-------:|-----------------------------------------------------------------------|
-| `cosmic_dragon_engine/cloud/`            | ~6,000 | Rain simulation, monolith, render pipeline, ecosystem, phosphor, ghost events |
-| `cosmic_dragon_engine/frame.rs`          |   404  | Differential frame buffer with double-buffered generation-based dirty tracking |
-| `cosmic_dragon_engine/terminal/`         | ~1,500 | Raw-mode guard, alternate screen, RLE-batched ANSI diff pipeline, 256 KiB single-syscall flush, `/dev/tty` fallback |
-| `cosmic_dragon_engine/runtime.rs`        |   312  | Runtime type vocabulary: `ColorScheme`, `ColorMode`, `BoldMode`, `ColorPipeline` |
+| Subsystem                                | LOC     | Role                                                                  |
+|------------------------------------------|--------:|-----------------------------------------------------------------------|
+| `cosmic_dragon_engine/cloud/`            | ~34,000 | Rain simulation, monolith, render pipeline, ecosystem, phosphor, ghost events |
+| `cosmic_dragon_engine/frame.rs`          |    502  | Differential frame buffer with double-buffered generation-based dirty tracking |
+| `cosmic_dragon_engine/terminal/`         | ~3,200  | Raw-mode guard, alternate screen, RLE-batched ANSI diff pipeline, 256 KiB single-syscall flush, `/dev/tty` fallback |
+| `cosmic_dragon_engine/runtime.rs`        |    331  | Runtime type vocabulary: `ColorScheme`, `ColorMode`, `BoldMode`, `ColorPipeline` |
 
-The re-export at crate root keeps all 224 existing call sites
-(`crate::cloud::*` × 54, `crate::frame::*` × 44, `crate::terminal::*` × 17,
-`crate::runtime::*` × 109) working without code edits. See
+The re-export at crate root keeps all 211 existing call sites
+(`crate::cloud::*` × 49, `crate::frame::*` × 61, `crate::terminal::*` × 31,
+`crate::runtime::*` × 70) working without code edits. See
 `docs/RENDER_ENGINE.md` for the full architectural statement.
 
 ### The lesson is already paid for
@@ -64,7 +64,7 @@ The earliest `src/engine/cosmic_dragon_engine/` (commit `4e2ebe7`) was a pure
 re-export wrapper with zero callers — deleted as dead code in commit
 `46ba457`. That early failure was because the directory held only
 re-exports, not real code. The current `src/engine/cosmic_dragon_engine/`
-holds the actual rendering engine code (~8K LOC across 4 subsystems) —
+holds the actual rendering engine code (~38K LOC across 4 subsystems) —
 NOT re-exports.
 
 > An incubator namespace must hold *real new code*, not re-exports of
