@@ -28,6 +28,16 @@ name before it can vouch for anything, so their bytes belong in the
 record. The digests match the zelynic sidecar byte-for-byte — the
 pin is estate-wide, one key, one identity.
 
+night-art-master-1 (2026-11-30): the superseded logo plate
+(`cosmostrix-original-logo-2026-old.png`) retired from `assets/` into
+the provenance record under the asset-governance standard
+(`docs/MASTER-ASSET-GOVERNANCE.md`). Superseded states belong under
+`IP-EVIDENCE/01-design-iterations/`, where the file keeps its bytes
+verbatim (blob identity re-derived from the pinned commits) and is
+now covered by the three evidence hash manifests
+(`IP-EVIDENCE/manifests/`) instead of this table. The active signed
+set carries one logo plate: the selected master.
+
 Tool: `cargo install b3sum` (the BLAKE3 team's canonical CLI). On a
 host without b3sum, the project's own regenerator reproduces the
 sidecar exactly (its pure-Python BLAKE3 mirror is vector-pinned to
@@ -55,7 +65,6 @@ b3sum $(find . \( -name '*.png' -o -name '*.webp' \) -o -path './gpg/*' | sort)
 | file | bytes | blake3 |
 |------|-------|--------|
 | cosmostrix-4-scene.png | 184,815 | `65cd77593207b365f6c8f3fb00b70ffac77803918356b49f7873eec2fa6d93ed` |
-| cosmostrix-original-logo-2026-old.png | 1,255,879 | `98b3862b7b7e0ed4dd286cd8dd6d63acec4ff1589c660ebf334a5722d3f135cd` |
 | cosmostrix-original-logo-2026.png | 1,288,029 | `dd99531e39307c0ea0766ab28651bb64bb7f1f9ecbc18bb8746cc38c4795e4ab` |
 | cosmostrix-video.webp | 9,217,878 | `554e86d755351c77d91c7e1d9a8fdd4c88760e174bc02b9bebd4eca24342751f` |
 | gpg/maintainer-47A50AEF4B65AAC2.asc | 4,918 | `639b5d94603e14fa9022cad8e26efff7711bdaedd92f08723ffa96c0b2d90d77` |
@@ -65,8 +74,8 @@ b3sum $(find . \( -name '*.png' -o -name '*.webp' \) -o -path './gpg/*' | sort)
 | qr/solana.png | 595 | `bca56b0a454daf06ff2d57fe401719553e28733e73479de2652a0740a9e87d1a` |
 
 The animated webp (`cosmostrix-video.webp`, the README demo loop) is
-pinned on the same terms: it is as much a brand asset as the logo
-plates, so a re-encoded or substituted loop is detectable against the
+pinned on the same terms: it is as much a brand asset as the master
+logo plate, so a re-encoded or substituted loop is detectable against the
 committed bytes too. One caveat travels with the key: re-exporting
 the maintainer key with a new UID or a pushed-out expiry changes the
 armored bytes and moves the `.asc` digest — a legitimate change, but

@@ -82,6 +82,12 @@ exclude = [
     # raw URL, so the crate page keeps the full-quality showcase while
     # the tarball rides at ~2.6 MB.
     "assets/*.webp",
+    # night-art-master-1: the IP-EVIDENCE provenance record (the
+    # master logo states and their triple-hash manifests) is repo-side
+    # identity evidence, not crate payload - the same class the
+    # assets/*.png lane above covers. Excluded so the publish tarball
+    # keeps the headroom the package-size cap gate enforces.
+    "IP-EVIDENCE/*",
     "scripts/*",
     "aur/*",
     ".github/*",
