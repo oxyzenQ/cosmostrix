@@ -72,6 +72,23 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-depth-cleanup-2C-1 - the CI workflow table and the ten-minute law tell the whole truth
+
+- The kani row enumerated three of the four proof harnesses; the
+  density-calibration must-refute tooth (its own micro job, the red
+  path proven live) was missing from the list. It is named now.
+- The aur table row said the trigger is "release" while the workflow
+  and the doc's own blind-trigger section say `repository_dispatch`
+  [aur-sync] + manual dispatch; the row now matches the workflow.
+- The ten-minute law paragraph excused only the `check` job from the
+  10-minute cap but `macos_build` also carries a documented
+  15-minute ceiling (night-depth-hardening-Z1, the cold aarch64
+  release build); the law now names that lane alongside the
+  model-checking ceiling.
+- Verified against the workflows themselves: kani.yml runs exactly
+  four micro jobs, aur.yml declares the two triggers, ci.yml:544 pins
+  macos_build at timeout-minutes: 15.
+
 ### fix: night-depth-cleanup-2C-1 - the chroma lock phase catches up to its own version constant
 
 - The source truth moved the chroma engine to 9-E

@@ -12,11 +12,11 @@ CI and release pipeline reference. Workflow files live under `.github/workflows/
 |----------|---------|---------|
 | `ci.yml` | every push + every PR (unfiltered) | fmt, clippy, test, build, security audit, version sync, the canonical local gate `build.sh check-all -q` (the `check` seat: the literal invocation the `main-quality-oxyzenQ` ruleset keys its required status check on — night-focus-1), the registry tarball's size cap (the `package_size` seat: `scripts/gates/check-package-size.sh` asserts the .crate byte count under crates.io's 10,485,760-byte upload cap — the 413 refusal class fails here, not at the registry) |
 | `release.yml` | tag push `v*` (CI-gated: waits for the `ci.yml` run on the tagged SHA — NIGHT-improve-1) | 7-platform binaries + checksums + GPG sign + GitHub Release (PGO nitro release packages retired — night-dragon-maintenance-T1) |
-| `kani.yml` | every push + manual dispatch (night-fly-1: no schedule) | Bounded model checking over the proof harnesses (`#[cfg(kani)] kani_proofs`): density band, reseed ladder, blend hull - one micro job per harness, 15-minute cap (night-depth-cleanup-2; tightened from the 30-minute cap of NIGHT-depth-hardening-3) |
+| `kani.yml` | every push + manual dispatch (night-fly-1: no schedule) | Bounded model checking over the proof harnesses (`#[cfg(kani)] kani_proofs`): density band, reseed ladder, density calibration (must refute), blend hull - one micro job per harness, 15-minute cap (night-depth-cleanup-2; tightened from the 30-minute cap of NIGHT-depth-hardening-3) |
 | `loom.yml` | every push + manual dispatch (night-fly-1: no schedule) | Exhaustive interleaving model of the two-flag shutdown handshake under `--cfg loom` (NIGHT-depth-hardening-3) |
 | `maintenance.yml` | weekly cron (Sun 03:00 UTC / 10:00 WIB) + manual dispatch | `cargo update` in every committed workspace (root, `fuzz/`, `pgo-runner/` — night-zen-1) + audit + commit if validation passes. The commit job checks out with the `MAINTENANCE_PAT` secret (fine-grained contents-write PAT — the ruleset admits the owner identity; the zylaxion night-simple-2 contract, since a plain `GITHUB_TOKEN` push is declined GH013 by `main-quality-oxyzenQ`, maintenance runs #65/#66/#67) and a preflight fails fast when the secret is missing, expired, or push-denied |
 | `gitbot-audit.yml` | every push/PR (unfiltered) + manual dispatch (night-fly-1: no schedule) | `cargo audit` + `cargo deny` (observation-only) |
-| `aur.yml` | release | Update AUR `cosmostrix-bin` package |
+| `aur.yml` | `repository_dispatch` [aur-sync] + manual dispatch | Update AUR `cosmostrix-bin` package |
 | `crates-io.yml` | tag push `v*` (stable + pre-release, same CI gate) | Publish the crate to crates.io (`cargo publish --locked`, idempotent) |
 | `miri.yml` | every push (unfiltered) + manual dispatch (night-fly-1: no schedule) | Undefined behavior detection |
 | `fuzz.yml` | every push (unfiltered) + manual dispatch (night-fly-1: no schedule) | `cargo fuzz` regression net on the terminal-safety sink (`escape_ctrl`, the CWE-150 gate): 60s per push, accumulating corpus cache + committed seed anchors (night-dragon-maintenance-5) |
@@ -55,7 +55,12 @@ toolchain, or move the work to a release lane. The publish pipelines
 (`release.yml`, `crates-io.yml`) are the deliberate exception — they
 build every release platform in one job and carry their own larger
 caps, and the Sunday soak lane is the other (its long window IS the
-test). The night-focus-1 canonical-gate job (`check`, display name
+test). The `macos_build` native lane carries its own documented
+15-minute ceiling for the same runaway-guard reason
+(night-depth-hardening-Z1: the cold aarch64 release build needs the
+machine's real cost — a congested macos-26 pool ran the lane 15.5
+minutes under a 5-minute guard). The night-focus-1 canonical-gate job
+(`check`, display name
 "build.sh check-all -q") rides the same documented 15-minute ceiling
 as the model-checking jobs, never above it: its runtime IS the local
 contract the required check names, so splitting it would break the
