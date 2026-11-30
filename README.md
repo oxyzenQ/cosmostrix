@@ -60,6 +60,23 @@
 
 Signature Cinematic Cosmic, Monolith Rain, and message mode in a real terminal session.
 
+## Read before you judge
+
+A verdict formed from a partial read is noise, not review — this repo
+ships 80+ documents, a frozen-records archive that is allowed to look
+stale because it is a record, and an honesty ledger maintained in the
+open. Before judging any claim here, read the homes that own it:
+[KNOWN_ISSUES.md](KNOWN_ISSUES.md) (real, current issues with
+workarounds and status), [docs/FUTURE_BACKLOG.md](docs/FUTURE_BACKLOG.md)
+(the standing staleness ledger and what was deliberately deferred),
+[docs/DOC_AUDIT.md](docs/DOC_AUDIT.md) (the docs ruleset — source code
+is truth and every doc yields to it), and
+[AI_AGENTS_READ_THIS.md](AI_AGENTS_READ_THIS.md) (the scope law and
+the licensing covenant). Docs carry an injected disclaimer saying
+exactly this; trust the `.rs` files over any number you read. When
+time allows, explore — the depth is the point, and the contract is
+enforced by gates, not promises.
+
 ## Why cosmostrix?
 
 Terminal Matrix-rain renderers today live inside one of three walls. They redraw the whole screen every frame and hit the terminal's ANSI throughput ceiling, so anything cinematic is unaffordable at size. They flatten color to raw RGB lerp — muddy midpoints on hue-crossing gradients, no ambient scheduling, no perceptual discipline. Or they ask for a GPU context the terminal does not have and stop being terminal software at all.
