@@ -42,6 +42,14 @@ is detectable against the committed bytes. The full table, the
 regenerate command, and the refresh-on-legitimate-change rule live in
 [signature-assets.md](signature-assets.md).
 
+## the master identity provenance
+
+The provenance record for the master logo itself - the archived
+states, the decision log, the triple-hash manifests, and the freeze -
+lives in [IP-EVIDENCE/](../IP-EVIDENCE/README.md) under the
+asset-governance standard (`docs/MASTER-ASSET-GOVERNANCE.md`). This
+file documents the toolkit; the evidence directory proves the bytes.
+
 <!-- COSMOSTRIX-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
