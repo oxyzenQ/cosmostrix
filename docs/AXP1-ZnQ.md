@@ -139,7 +139,10 @@ carries deps AND addresses, with the refresher's note in the commit
 body. The two-phase privilege model is unchanged: validate stays
 read-only (the note and manifest travel as an artifact), commit stays
 contents:write and stages only the lockfile walk plus exactly the
-refresh manifest.
+refresh manifest. What changed with night-simple-2 is the commit
+phase's credential: it checks out with the `MAINTENANCE_PAT` secret,
+because the estate ruleset declines a `github-actions[bot]`-identity
+push with GH013 rule violations and the PAT rides the owner's bypass.
 
 The first catalog consumers, each a lane that swapped a hardcoded
 server for a resolver call:
