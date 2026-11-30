@@ -37,7 +37,7 @@
 
 [package]
 name = "cosmostrix-fuzz"
-version = "100.1.4-rc.1"
+version = "100.1.4"
 publish = false
 edition = "2024"
 
