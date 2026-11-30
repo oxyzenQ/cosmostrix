@@ -72,6 +72,16 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-depth-cleanup-2C-1 - version-to.sh stops pointing at a docs/examples directory that does not exist
+
+- The update_docs section header and its call-site step comment both
+  said "Update docs/examples"; no docs/examples directory exists in
+  the tree and the function actually rewrites the TAG= line in the
+  DOC_FILES pair (README.md, docs/workflow/ABOUT_CI.md). Both
+  comments now say what the function does.
+- Comment-only change: no behavior, no script body, no doc file
+  touched. Verified with bash -n and the comment-style gate.
+
 ### fix: night-depth-cleanup-2C-1 - the visual preset switcher works again (the extractions had cut its legs off)
 
 - scripts/depth/apply-visual-preset.sh still read all 17 battle

@@ -370,7 +370,7 @@ update_pkgbuild() {
 }
 
 #
-# Update docs/examples
+# Update doc TAG= lines
 #
 update_docs() {
 	local old_ver="$1"
@@ -829,7 +829,7 @@ main() {
 		fi
 	fi
 
-	# 4. Update docs/examples (only the TAG= line is touched under the
+	# 4. Update doc TAG= lines (only the TAG= line is touched under the
 	# strict-versioning policy). Only report a doc file as "changed" if
 	# update_docs actually modified it — ABOUT_CI.md has no TAG= line
 	# and is left untouched, so it should not appear in the summary.
