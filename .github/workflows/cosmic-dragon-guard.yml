@@ -36,13 +36,9 @@
 #                       banner, and display families are the only
 #                       uppercase survivors
 #                       (scripts/gates/check-name-case.py, dinner-2)
-#  19.  Release shapes - the release-notes generator honors its full
-#                       positional CLI contract (stable single-range,
-#                       pre-release, dual range, initial-release
-#                       legal-empty, usage error) against a hermetic
-#                       temp repo, on every push
-#                       (scripts/gates/check-release-notes-shapes.sh,
-#                       dinner-11, zelynic dinner-26 lineage)
+#  19.  (retired, night-simple-1) - the release-notes shape gate went
+#                       with the custom generator it policed; the
+#                       release page is the GitHub default now
 #  20.  Actions-pin health - every uses: pin in the workflows tree
 #                       is read against the upstream release surface,
 #                       warn-default (advisory), verdicts cached

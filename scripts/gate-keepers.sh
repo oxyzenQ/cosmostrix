@@ -78,16 +78,9 @@ export PYTHONDONTWRITEBYTECODE=1
 #       (Supersedes the old section 6c naming check, which caught
 #       one casing, exempted the archive, and never looked at
 #       paths.)
-#  19.  Release-notes shape contract (zelynic NIGHT-dinner-26
-#       lineage, dinner-11 — scripts/gates/check-release-notes-
-#       shapes.sh): the release-body generator is re-executed
-#       through its real positional CLI against a hermetic temp
-#       git repo for every documented invocation shape — stable
-#       (PREV == LAST_STABLE, single range), pre-release (WARNING
-#       alert), dual range (both distances), initial release
-#       (present-but-empty optional args, the legal-empty class
-#       zelynic's v11.0.0 stable publish died on), and the
-#       missing-argument usage error.
+#  19.  (retired, night-simple-1) - the release-notes shape contract
+#       seat went with the custom generator it policed; the release
+#       page is the GitHub default (generate_release_notes) now.
 #  20.  Actions-pin health (night-improve-8, zelynic NIGHT-improve-
 #       39/40 lineage — scripts/gates/check-actions-pins.sh): every
 #       `uses:` pin in .github/workflows/*.yml is read against the
