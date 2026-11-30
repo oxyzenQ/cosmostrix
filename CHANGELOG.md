@@ -72,6 +72,30 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-depth-cleanup-2C-1 - the chroma lock phase catches up to its own version constant
+
+- The source truth moved the chroma engine to 9-E
+  (`CHROMA_DRAGON_ENGINE_VERSION = "9-E (locked)"`, the lock suite's
+  INV-1 sentinel) but nine live-corpus doc sites still said
+  "Phase 9-D" in present tense: the README engine tiers, the feature
+  list, the verification table and the misconception section, the
+  docs/README.md registry row, the INNOVATIONS intro line,
+  FUTURE_BACKLOG's current-numbers line for triagers, and the chroma
+  engine README header. All nine now read Phase 9-E.
+- The chroma engine README header also described the lock suite in
+  its pre-Z5b shape (two files, 23 invariants); it now names all four
+  suite files (`lock.rs`, `lock_inv13_19.rs`, `lock_inv20_z4a.rs`,
+  `lock_inv22_z5b.rs`) and the recounted 22 invariants, matching
+  THREE_DRAGON_ENGINES.md's recount and PROOF_ATLAS's INV-01..INV-22.
+- Dated records stay verbatim per the audit exemption set: the
+  INNOVATIONS entry-11 title and the PROOF_ATLAS row keep their
+  9-D-era heading, the phase-history table keeps its 9-D row, the
+  2026-08-19 audit-findings section keeps its era phrasing, and the
+  ENDURANCE Z9-D leg names are a different identifier entirely.
+- Verified: a live-corpus grep shows zero present-tense 9-D claims
+  left outside the dated records, and the docs-audit, language,
+  emoji and hype-words gates stay green after the edit.
+
 ### audit: night-cafe-mclaren-6 - the registry tarball gets its own CI gate (the 413 refusal class fails in CI now) and the bench labs sweep refreshes on the current host
 
 - The gate: scripts/gates/check-package-size.sh builds the real

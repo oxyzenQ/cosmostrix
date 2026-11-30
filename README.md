@@ -122,7 +122,7 @@ This is what makes the cinematic effects affordable: phosphor decay, 3-layer par
 
 Lives under `src/engine/chroma_dragon_engine/`. Owns every decision about *what color a cell becomes*. Where the Cosmic Dragon asks "did this cell change?", the Chroma Dragon answers "what color should it be now?"
 
-The Chroma Dragon is locked at **Phase 9-D** — the culmination of the perceptual color work: OKLab gradient interpolation (no muddy mid-tones on hue-crossing gradients), hue-preserving polar gradients, palette-relative brightness floor, body-tail brightness continuity, head halo + subpixel hue jitter, and palette transitions that sweep through perceptual space instead of hard-snapping. A lock suite of invariant tests asserts the engine's public contract on every commit.
+The Chroma Dragon is locked at **Phase 9-E** — the culmination of the perceptual color work: OKLab gradient interpolation (no muddy mid-tones on hue-crossing gradients), hue-preserving polar gradients, palette-relative brightness floor, body-tail brightness continuity, head halo + subpixel hue jitter, and palette transitions that sweep through perceptual space instead of hard-snapping. A lock suite of invariant tests asserts the engine's public contract on every commit.
 
 See `cosmostrix --docs` for the full technical breakdown, or run `cargo test lock -- --nocapture` to print the engine lock report.
 
@@ -141,7 +141,7 @@ The renderer is structured as six cooperating subsystems:
 3. **Phosphor persistence** (`src/engine/cosmic_dragon_engine/cloud/phosphor.rs`) — CRT afterglow with per-layer decay multipliers and bottom-row acceleration. Creates ~400 ms afterglow per glyph.
 4. **Density noise & wind gusts** — Perlin-style value-noise density for organic rain distribution, gust-driven column acceleration.
 5. **Ambient scheduler** (`src/engine/crystal_dragon_engine/ambient_scheduler/`) — time-of-day scene scheduling with auto-snapback (idle 30s restores the active ambient phase).
-6. **Chroma Dragon coloring engine** (`src/engine/chroma_dragon_engine/`) — OKLab gradient interpolation, cell-color resolution, transition smoothing, palette-aware anomaly halos. Locked at Phase 9-D.
+6. **Chroma Dragon coloring engine** (`src/engine/chroma_dragon_engine/`) — OKLab gradient interpolation, cell-color resolution, transition smoothing, palette-aware anomaly halos. Locked at Phase 9-E.
 
 Run `cosmostrix --docs` for the full technical breakdown, or `cosmostrix --benchmark` for performance measurements on your own hardware.
 
@@ -172,7 +172,7 @@ one is honest to correct.
 
 **1. "Aesthetic renderer = shallow renderer."**
 The visual is the surface. Below it: three locked engines (Cosmic
-Dragon diff-based render, Chroma Dragon OKLab Phase 9-D color
+Dragon diff-based render, Chroma Dragon OKLab Phase 9-E color
 pipeline, Crystal Dragon ambient scheduler), over 110K lines of Rust, 14
 rain styles — six of them original motion-math systems
 (Navier-Stokes FLIP/PIC, Physarum stigmergy, Lorenz RK4, boids
@@ -235,7 +235,7 @@ The contract is [docs/INNOVATIONS.md](docs/INNOVATIONS.md) entry 49.
 ### Rendering
 
 - **Cosmic Dragon diff-based rendering engine** — double-buffered dirty tracking with O(1) clear, semantic generation invalidation, `/dev/tty` fallback, single-syscall flush, and pre-formatted SGR bytes (the allocation numbers are documented once, in Philosophy above).
-- **Chroma Dragon coloring engine (Phase 9-D locked)** — OKLab gradient interpolation, palette-relative brightness floor, body-tail continuity, perceptual transition smoothing, head halo, subpixel hue jitter, temporal column coherence, and hue-preserving polar gradient. Invariant tests lock the engine's contract on every commit.
+- **Chroma Dragon coloring engine (Phase 9-E locked)** — OKLab gradient interpolation, palette-relative brightness floor, body-tail continuity, perceptual transition smoothing, head halo, subpixel hue jitter, temporal column coherence, and hue-preserving polar gradient. Invariant tests lock the engine's contract on every commit.
 - **3-layer parallax depth** — far/mid/near layers with independent speed, brightness, length, density, and phosphor-decay multipliers.
 - **Phosphor persistence (CRT afterglow)** — per-layer decay with bottom-row acceleration, creating ~400ms afterglow per glyph.
 - Per-layer contrast reduction for depth-of-field perceptual blur.
@@ -768,7 +768,7 @@ Every harness below is one command and traces to a real script or workflow in th
 |---------|----------------|-------------|
 | [Benchmark A/B](docs/BENCHMARKING.md) | Engine throughput and the full size ladder on your machine, with before/after baseline comparison | `cosmostrix --benchmark` (ladder: `--bench-all`, A/B: `--compare-baseline`) |
 | [PTY bench runner](scripts/bench/bench-runner.py) | Fair PTY measurement of any rain renderer — real pty, CPU time and RSS polling, cross-tool A/B | `python3 scripts/bench/bench-runner.py <label> <seconds> <command...>` |
-| [Chroma Dragon lock suite](docs/research/CHROMA_DRAGON_ENGINE_AUDIT.md) | The Phase 9-D perceptual color contract, asserted as invariants on every commit | `cargo test chroma_dragon_engine::tests::lock -- --nocapture` |
+| [Chroma Dragon lock suite](docs/research/CHROMA_DRAGON_ENGINE_AUDIT.md) | The Phase 9-E perceptual color contract, asserted as invariants on every commit | `cargo test chroma_dragon_engine::tests::lock -- --nocapture` |
 | [Cosmic Dragon lock suite](docs/COSMIC_DRAGON_ARCHITECTURE.md) | The diff-engine public contract, printed as a lock report | `cargo test cosmic_dragon_incubator::tests::lock -- --nocapture` |
 | [Miri lane](https://github.com/oxyzenQ/cosmostrix/actions/workflows/miri.yml) | Undefined behavior absent from the six audited modules | `./scripts/build.sh miri --no-install` |
 | [Fuzz lane](https://github.com/oxyzenQ/cosmostrix/actions/workflows/fuzz.yml) | Escape-sequence emission stays safe under attack (escape_ctrl target, 60s per push) | `cargo fuzz run escape_ctrl --target x86_64-unknown-linux-gnu -- -max_total_time=60` |
@@ -861,7 +861,7 @@ Copyright (c) 2025-2026 rezky_nightky (oxyzenQ). All rights reserved.
 Companies that buy a commercial tier are not just getting a rain binary. They are licensing the architectural patterns that power it:
 
 1. **The Cosmic Dragon diff-based rendering engine** — back-buffer comparison, RLE-batched ANSI emission, dirty-region tracking.
-2. **The Chroma Dragon OKLab perceptual color pipeline** — locked at Phase 9-D.
+2. **The Chroma Dragon OKLab perceptual color pipeline** — locked at Phase 9-E.
 3. **The Crystal Dragon ambient scheduler** — time-of-day phase scheduling, point-based temperature grouping, OKLab smooth transitions.
 4. **The phosphor persistence decay model** — per-layer decay multipliers, bottom-row acceleration.
 5. **The 3-layer parallax composition math** — independent speed/brightness/length/density multipliers.

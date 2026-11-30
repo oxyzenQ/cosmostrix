@@ -66,7 +66,7 @@ The atmosphere engine subsystem was eliminated at commit `07b44b5` (2026-08-05).
 |-----|--------|
 | [THREE_DRAGON_ENGINES.md](THREE_DRAGON_ENGINES.md) | High-level overview of the three-engine cooperation model (`src/engine/`) |
 | [VISUAL_IDENTITY.md](VISUAL_IDENTITY.md) | The visual identity system — depth layers, palette narrative, identity decisions |
-| [../README.md § Chroma Dragon](../README.md#the-chroma-dragon-coloring-engine) | High-level overview, Phase 9-D lock (`src/engine/chroma_dragon_engine/`) |
+| [../README.md § Chroma Dragon](../README.md#the-chroma-dragon-coloring-engine) | High-level overview, Phase 9-E lock (`src/engine/chroma_dragon_engine/`) |
 | [src/engine/chroma_dragon_engine/catalog.rs](../src/engine/chroma_dragon_engine/catalog.rs) | **Central color theme registry** — single source of truth |
 | [src/engine/chroma_dragon_engine/palette/mod.rs](../src/engine/chroma_dragon_engine/palette/mod.rs) | Palette construction, OKLab interpolation |
 | [src/engine/chroma_dragon_engine/tuning.rs](../src/engine/chroma_dragon_engine/tuning.rs) | `--color-tune` key=value tuning |

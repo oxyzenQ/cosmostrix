@@ -6,10 +6,11 @@
 # Chroma Dragon Engine
 
 The Chroma Dragon Coloring Engine — the perceptual color pipeline of
-cosmostrix, at its Phase 9-D peak. Audited at peak (commit `69af079`,
-2026-08-19) and held at Long-Term Support quality by the CI lock suite
-(`test/engine/chroma_dragon_engine/tests/lock.rs` + `lock_inv20_z4a.rs`, 23 invariants): any
-change to this directory must keep the invariant suite green.
+cosmostrix, at its Phase 9-E peak. Audited at the Phase 9-D peak
+(commit `69af079`, 2026-08-19) and held at Long-Term Support quality by
+the CI lock suite (`lock.rs`, `lock_inv13_19.rs`, `lock_inv20_z4a.rs`,
+`lock_inv22_z5b.rs`, 22 invariants): any change to this directory must
+keep the invariant suite green.
 
 ## Stability Status
 

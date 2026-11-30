@@ -31,7 +31,7 @@ Three cooperating engines split the work along clean boundaries:
 **the Cosmic Dragon** owns *what cells changed* (the diff-based render
 path, `src/engine/cosmic_dragon_engine/`), **the Chroma Dragon** owns
 *what color a cell becomes* (the OKLab pipeline,
-`src/engine/chroma_dragon_engine/`, locked at Phase 9-D), and **the
+`src/engine/chroma_dragon_engine/`, locked at Phase 9-E), and **the
 Crystal Dragon** owns *what mood the rain should have* (ambient drift
 and time-of-day scheduling, `src/engine/crystal_dragon_engine/`).
 Around them sit the shared layers: the Central Control registries that

@@ -146,8 +146,8 @@ anyone triaging (recounted 2026-11-20, night-depth-cleanup-2): 3138
 `src/`, 11 in `build.rs`), 44 builtin themes (`THEME_COUNT`,
 `src/theme/mod.rs`), 547 tracked `.rs` files, 68 tracked shell/python
 scripts in `scripts/` (41 `.sh` + 27 `.py`, plus the `entropy_seed.rs`
-microvm payload). The chroma engine sits at Phase 9-D (the locked
-final form). Historical entries are never retroactively updated.
+microvm payload). The chroma engine sits at Phase 9-E (the locked
+current form). Historical entries are never retroactively updated.
 
 ## 4. Standing verification (run after any doc pass)
 
