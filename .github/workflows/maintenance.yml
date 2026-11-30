@@ -18,17 +18,34 @@
 # fetch below is the lane's first catalog consumer: the keyserver list
 # is no longer a hardcoded pair.
 #
-# ── How this workflow authenticates WITHOUT a personal access token ──
+# ── How this workflow pushes to main under the branch ruleset ──
 #
-# GitHub Actions auto-provisions a short-lived installation token
-# (`GITHUB_TOKEN`) for every workflow run. It is repo-scoped, expires when
-# the job ends, and its permissions are exactly what each job's
-# `permissions:` block declares:
+# The estate ruleset (main-quality-oxyzenQ) declines pushes that act as
+# the github-actions[bot] identity (GH013: Repository rule violations,
+# maintenance runs #65/#66/#67 of 2026-11-29/30): the commit phase
+# checked out with the default GITHUB_TOKEN, so the validated Cargo.lock
+# never landed. The fix is the zylaxion night-simple-2 contract: the
+# commit job checks out with the MAINTENANCE_PAT secret (a fine-grained
+# PAT with repository contents write on this repo). The PAT acts as the
+# owner identity, so the ruleset bypass list admits the push and the
+# ruleset itself stays untouched.
+#
+# The two-phase privilege model is unchanged: validate keeps the
+# short-lived GITHUB_TOKEN (repo-scoped, expires with the job,
+# permissions exactly what each job's `permissions:` block declares):
 #   - validate: contents:read + persist-credentials:false → cannot push
-#   - commit:   contents:write → can push the validated Cargo.lock to main
-# No PAT is stored or needed. Commits made with GITHUB_TOKEN appear as
-# github-actions[bot] and do not recursively trigger other workflows
-# (GitHub recursion guard).
+#   - commit:   contents:write via MAINTENANCE_PAT → pushes the
+#     validated Cargo.lock and catalog to main
+# With no MAINTENANCE_PAT secret set, the token expression falls back
+# to GITHUB_TOKEN and the commit-phase preflight below fails fast and
+# loud with the exact remedy, instead of a cryptic GH013 rejection at
+# the push step after the whole validate lane already burned its
+# minutes. The commit author stays github-actions[bot]; the ruleset
+# judges the pushing credential (the PAT), not the commit author.
+# Unlike a GITHUB_TOKEN push, a PAT push triggers the fleet workflows
+# on the landed dependency commit (the GitHub recursion guard covers
+# only the ephemeral token), so every week's lockfile lands with its
+# own CI run.
 
 name: Cosmic Dragon Guard - Dependency Maintenance
 
@@ -57,7 +74,7 @@ env:
   GPG_KEY_FINGERPRINT: "F5324E0967F104D58CE025F347A50AEF4B65AAC2"
   # Warn this many days before the signing subkey expires.
   GPG_EXPIRY_WARN_DAYS: 30
-  # Bot identity for the dependency-update report PR. Centralized here
+  # Bot identity for the dependency-update commit. Centralized here
   # so rotating it is a one-line edit (owner request 2026-08-23; previously
   # hardcoded inline in the commit step).
   GIT_BOT_NAME: "github-actions[bot]"
@@ -449,7 +466,56 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
+          # The write credential rides the MAINTENANCE_PAT secret (see
+          # the authentication note at the top of this file, the
+          # zylaxion night-simple-2 contract): the ruleset admits the
+          # PAT as the owner identity, while a default GITHUB_TOKEN
+          # push is declined with GH013 rule violations. The
+          # github.token fallback keeps the lane honest on repos
+          # without the ruleset; the preflight below makes a missing
+          # or dead secret fail fast and loud instead.
+          token: ${{ secrets.MAINTENANCE_PAT || github.token }}
           fetch-depth: 0
+
+      # night-simple-2: fail fast and loud when the ship credential is
+      # missing or dead. A Sunday morning must never burn the whole
+      # validate lane and then die on a cryptic GH013 at the push.
+      # 200 = the credential answers for this repository; 401 =
+      # expired or revoked; a 200 body without the push permission =
+      # the repository is outside the token's scope or the contents
+      # write grant is missing.
+      - name: Preflight the ship credential (MAINTENANCE_PAT)
+        env:
+          MAINTENANCE_PAT: ${{ secrets.MAINTENANCE_PAT }}
+        run: |
+          if [ -z "$MAINTENANCE_PAT" ]; then
+            echo "::error::the MAINTENANCE_PAT secret is not set - add the repo-scoped PAT under"
+            echo "::error::Settings > Secrets and variables > Actions; until it lands, the Sunday lane ships nothing"
+            exit 1
+          fi
+          code="$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $MAINTENANCE_PAT" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}")"
+          if [ "$code" = "401" ]; then
+            echo "::error::the MAINTENANCE_PAT token is expired or revoked - regenerate it"
+            echo "::error::and update the MAINTENANCE_PAT secret"
+            exit 1
+          fi
+          if [ "$code" != "200" ]; then
+            echo "::error::the MAINTENANCE_PAT token answered ${code} on the repository"
+            echo "::error::endpoint - check its scope, repository list and expiry"
+            exit 1
+          fi
+          push_ok="$(curl -s \
+            -H "Authorization: Bearer $MAINTENANCE_PAT" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}" \
+            | jq -r '.permissions.push // "false"')"
+          if [ "$push_ok" != "true" ]; then
+            echo "::error::the MAINTENANCE_PAT token has no contents write access on this repository"
+            echo "::error::grant repository contents read and write for this repo in the token settings"
+            exit 1
+          fi
+          echo "preflight: the ship credential answers (HTTP ${code}, push ${push_ok})"
 
       - name: Download validated Cargo.lock
         if: needs.validate.outputs.locks_changed == 'true'
