@@ -72,6 +72,21 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-depth-cleanup-2C-1 - the scripts README tables claim every script and now list every script
+
+- The gates, dev, ci and release directory rows omitted 11 tracked
+  scripts while their purpose prose asserted full coverage: the
+  census seats (cas-census.py, lock-census.py, scope-census.py,
+  unsafe-census.py), the evidence-hash and package-size guards, the
+  IP-EVIDENCE manifest generator, the workspace-wide update worker,
+  and the release trio (repro-build.sh, prove-d5-lane.py,
+  regenerate-signature-b3sum.py).
+- Each row's purpose prose gained the one phrase that describes the
+  additions; every name was checked against the tracked tree so the
+  table and the directory now agree one-to-one.
+- Verified: git ls-files per directory compared against the edited
+  rows; docs-audit and markdownlint-clean formatting preserved.
+
 ### fix: night-depth-cleanup-2C-1 - version-to.sh stops pointing at a docs/examples directory that does not exist
 
 - The update_docs section header and its call-site step comment both
