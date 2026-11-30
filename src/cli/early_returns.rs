@@ -179,7 +179,10 @@ pub(crate) fn classify_pre_config(args: &Args) -> Option<PreConfigCmd> {
     if args.help {
         return Some(PreConfigCmd::Help);
     }
-    if args.reset_terminal {
+    // NIGHT-dragon-fly-1 (C7): u8 occurrence count (ArgAction::Count) —
+    // repeat-safe: any count > 0 fires the reset, extra occurrences are
+    // harmless (emergency flags get pasted twice in a panic).
+    if args.reset_terminal > 0 {
         return Some(PreConfigCmd::ResetTerminal);
     }
     if args.dump_config.is_some() {

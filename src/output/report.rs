@@ -54,7 +54,10 @@ const LABEL_WIDTH_FLOOR: usize = 11;
 /// example on one line, so any report names its own way back to the
 /// CLI (the zelynic helper-output canon: "each helper output adds
 /// usage").
-pub(crate) const USAGE_NOTE: &str = "Usage: cosmostrix [options] e.g cosmostrix -c rainbow -v";
+/// NIGHT-dragon-fly-1 (field-audit C4 fix): the example was glued on
+/// with a bare "e.g" (no separator, no period) — reworded to proper
+/// parenthesized form without changing the canon shape.
+pub(crate) const USAGE_NOTE: &str = "Usage: cosmostrix [options] (e.g. cosmostrix -c rainbow -v)";
 
 /// Build the `━━━ TITLE ━━━` banner line (plain text; the renderer
 /// wraps it in bold brand purple when the surface supports ANSI).
@@ -393,7 +396,7 @@ mod tests {
         assert_eq!(lines[6], "");
         assert_eq!(
             lines[7],
-            "Usage: cosmostrix [options] e.g cosmostrix -c rainbow -v"
+            "Usage: cosmostrix [options] (e.g. cosmostrix -c rainbow -v)"
         );
         assert_eq!(lines.len(), 8);
     }

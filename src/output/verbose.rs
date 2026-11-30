@@ -395,7 +395,12 @@ pub(crate) fn print_verbose(ctx: &VerboseCtx) {
     let tick_secs = crate::central_control_rains::COLOR_ECOSYSTEM_TICK_SECS;
     output::eprintln_verbose(
         "  palette_drift:",
-        &format!(" {palette_drift_label} (tick every {tick_secs:.1}s)"),
+        // NIGHT-dragon-fly-1 (field-audit C6 fix): the label now names the
+        // clock it belongs to. The plain "tick every 3.0s" sat right above
+        // the ambient/cadence line printing "cadence_secs: 60.0s" — two
+        // different clocks (sensor poll vs drift cadence) read as one
+        // contradiction. "sensor tick" disambiguates them.
+        &format!(" {palette_drift_label} (sensor tick every {tick_secs:.1}s)"),
     );
     if *bench_mode && *crystal_dragon {
         output::eprintln_verbose(

@@ -453,7 +453,7 @@ pub(crate) fn build_premium_report(data: &BenchReportData) {
             );
             s.field(
                 "cpu_caveat",
-                "~100% = one core saturated; >100% would indicate multi-threading or measurement error",
+                "~100% = one core saturated; single-interval timer jitter is clamped at 100% so the numbers can never contradict the single-thread basis",
             );
         } else {
             s.field("avg_cpu_percent", "unsupported");

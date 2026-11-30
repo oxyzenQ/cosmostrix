@@ -460,13 +460,20 @@ pub struct Args {
 
     // v30 simplify: --info skip field REMOVED. Was a v17 ghost (CLI flag
     // deleted in v17, merged into --doctor). No consumer ever read this.
+    // NIGHT-dragon-fly-1 (field-audit C7 fix): was `bool` (clap SetTrue),
+    // which REJECTED a repeated `--reset-terminal --reset-terminal` with
+    // "cannot be used multiple times" (exit 2) — bad UX for an emergency
+    // recovery flag a user may paste twice in a panic. ArgAction::Count
+    // makes the flag repeat-safe (idempotent): any count > 0 fires the
+    // reset, extra occurrences are harmless.
     #[arg(
         long = "reset-terminal",
         help_heading = "Diagnostics",
         display_order = 130,
-        help = "Destructive terminal recovery: clears screen, purges scrollback, resets modes"
+        action = clap::ArgAction::Count,
+        help = "Destructive terminal recovery: clears screen, purges scrollback, resets modes (repeat-safe: harmless to run twice)"
     )]
-    pub reset_terminal: bool,
+    pub reset_terminal: u8,
 
     // === DISCOVERY (visible in --help) ===
     #[arg(

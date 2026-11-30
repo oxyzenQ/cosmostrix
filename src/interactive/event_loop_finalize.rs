@@ -237,13 +237,19 @@ fn print_perf_report(
     let drawn_ratio = (stats.perf_drawn_frames as f64) / (stats.perf_frames as f64).max(1.0);
     let overshoot_ratio =
         (stats.perf_overshoot_frames as f64) / (stats.perf_frames as f64).max(1.0) * 100.0;
-    let pressure_class = if avg_pressure < PERF_PRESSURE_CLASS_LOW {
-        "low"
-    } else if avg_pressure < PERF_PRESSURE_CLASS_MEDIUM {
-        "medium"
-    } else {
-        "high"
-    };
+    // NIGHT-dragon-fly-1 (field-audit C2 fix): the classifier now reads
+    // the WORK share before alarming. The field audit 2026-11-30 caught
+    // ideal 144fps runs (budget_utilization 1.44-1.49%) classified
+    // "medium" purely from sleep+poll jitter (pressure_avg 0.24-0.25 with
+    // the caveat line itself explaining it is not renderer work) — the
+    // label contradicted the caveat printed beside it. When the renderer
+    // used < PERF_PRESSURE_CLASS_MEDIUM (30%) of its frame budget on
+    // average, the pressure is scheduler jitter with idle headroom —
+    // harmless by construction, so the label caps at "low" with the
+    // reason named. A genuinely loaded run (work share >= 30%) keeps the
+    // original medium/high bands untouched.
+    let avg_utilization = stats.perf_utilization_sum / frames as f64;
+    let pressure_class = classify_pressure(avg_pressure, avg_utilization);
 
     // night-moonlight-1: this report is eprinted to stderr after the
     // alt-screen restore — the closing night-T-1 usage pointer would
@@ -587,4 +593,55 @@ fn print_perf_report(
     }
 
     r.eprint(); // stderr — survives alt-screen restore (AB-10)
+}
+
+// ── NIGHT-dragon-fly-1 (C2): pure pressure classifier ───────────────────────
+//
+// Extracted from print_perf_report so the work-share guard is
+// unit-testable. Full field-audit rationale lives at the call site.
+fn classify_pressure(avg_pressure: f64, avg_utilization: f64) -> &'static str {
+    if avg_pressure < PERF_PRESSURE_CLASS_LOW {
+        "low"
+    } else if avg_utilization < PERF_PRESSURE_CLASS_MEDIUM {
+        "low (sleep-poll jitter — work share dominant)"
+    } else if avg_pressure < PERF_PRESSURE_CLASS_MEDIUM {
+        "medium"
+    } else {
+        "high"
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pressure_class_low_under_5pct_avg_overshoot() {
+        assert_eq!(classify_pressure(0.04, 0.01), "low");
+    }
+
+    #[test]
+    fn pressure_class_jitter_guard_caps_at_low_when_work_share_is_idle() {
+        // NIGHT-dragon-fly-1 (C2): the field audit's exact shape — pressure
+        // 0.24-0.25 with budget_utilization ~1.4% printed "medium" while
+        // the caveat beside it said the pressure is sleep+poll jitter, not
+        // renderer work. Idle work share caps the label at low.
+        assert_eq!(
+            classify_pressure(0.24, 0.014),
+            "low (sleep-poll jitter — work share dominant)"
+        );
+        assert_eq!(
+            classify_pressure(0.29, 0.29),
+            "low (sleep-poll jitter — work share dominant)"
+        );
+    }
+
+    #[test]
+    fn pressure_class_medium_and_high_unchanged_for_loaded_work_share() {
+        // A genuinely loaded renderer (work share >= 30%) keeps the
+        // original bands: medium below 30% average overshoot, high above.
+        assert_eq!(classify_pressure(0.25, 0.90), "medium");
+        assert_eq!(classify_pressure(0.30, 0.90), "high");
+        assert_eq!(classify_pressure(1.5, 1.2), "high");
+    }
 }

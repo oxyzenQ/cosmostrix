@@ -8,10 +8,18 @@
 //! loop (no output) that runs warmup + measurement frames + collects
 //! all metrics into BenchReportData. Called by run_premium_benchmark
 //! and run_benchmark_capture.
+//!
+//! NIGHT-dragon-fly-1 (field-audit B1/B2/B3 fix): the loop now pays the
+//! premium loop's full measurement set — RSS/CPU/getrusage samplers,
+//! drift halves, real throughput math — so the `--bench-all` ladder and
+//! the `--bench-cosmetics` harness can never again print a placeholder
+//! zero or a wrong-platform "unsupported" beside live counters from the
+//! same report.
 
 use std::time::{Duration, Instant};
 
 use crate::bench_comp::ComponentTimer;
+use crate::bench_mem::RssTracker;
 use crate::cinematic::dirty_threshold_cells;
 use crate::cloud::Cloud;
 use crate::constants::*;
@@ -19,8 +27,8 @@ use crate::frame::Frame;
 use crate::interactive::hud::HudState;
 use crate::theme::canonical_name_for_scheme;
 use crate::{
-    CloudConfig, bench_helpers::resolve_bench_duration, bench_report::BenchReportData,
-    bench_report::CosmeticsReport, effective_density,
+    CloudConfig, bench_cpu::CpuTracker, bench_helpers::resolve_bench_duration,
+    bench_report::BenchReportData, bench_report::CosmeticsReport, effective_density,
 };
 
 use super::premium::FRAME_TIME_SAMPLES;
@@ -153,6 +161,20 @@ pub(crate) fn run_premium_benchmark_silent(cfg: &CloudConfig) -> std::io::Result
     // Baseline snapshots (scope = measurement phase only)
     // Taken AFTER warmup so the delta excludes warmup cycles/energy/allocs,
     // matching total_elapsed_s and total_frames which also exclude warmup.
+    //
+    // NIGHT-dragon-fly-1 (field-audit B2 fix): the RSS + CPU samplers and
+    // the getrusage window are now wired into the silent capture path,
+    // mirroring premium.rs. The field audit 2026-11-30 caught the silent
+    // path reporting "unsupported (Linux/macOS only)" ON Linux while
+    // hud_post_draw was already ticking the HUD-internal samplers nobody
+    // read — a wrong-platform reason printed on the platform it named.
+    // Trackers are constructed after warmup so their deltas cover exactly
+    // the measurement window (same contract as alloc/energy/perf below);
+    // tick() is rate-limited internally (RSS ~1 Hz, CPU 200 ms), the same
+    // cadence the premium loop already pays.
+    let mut rss = RssTracker::new();
+    let mut cpu = CpuTracker::new();
+    let rusage_start = crate::usagestat::ResourceSnapshot::now();
     let alloc_before = crate::alloc_trace::AllocSnapshot::now();
     let energy_before = crate::bench_energy::EnergySnapshot::now();
     let perf_before = perf_handle.as_ref().map(|h| h.read()).unwrap_or_default();
@@ -172,7 +194,30 @@ pub(crate) fn run_premium_benchmark_silent(cfg: &CloudConfig) -> std::io::Result
     let total_cells = (w as usize) * (h as usize);
     let dirty_threshold = dirty_threshold_cells(total_cells, DIRTY_THRESHOLD_RATIO);
 
+    // NIGHT-dragon-fly-1 (field-audit B3 fix): halfway capture for real
+    // drift detection, mirroring premium.rs — compare frames/elapsed at
+    // the half mark rather than bench_end/2 because elapsed grows
+    // monotonically while bench_end is a fixed Instant. Previously the
+    // silent path left first/second_half None and the report's Drift
+    // section printed "interrupted before halfway mark" on COMPLETED
+    // runs (field audit: a finished 5.000s/5s cosmetics run said it had
+    // been interrupted — nothing was).
+    let mut half_mark: Option<(u64, f64)> = None;
+    let half_elapsed_target = (bench_duration_secs as f64) / 2.0;
+
     while Instant::now() < bench_end {
+        // Sampler ticks (rate-limited internally; premium-parity cadence).
+        rss.tick();
+        cpu.tick();
+
+        // Halfway capture (B3): once, at the target half-duration.
+        if half_mark.is_none() {
+            let half_elapsed = start.elapsed().as_secs_f64();
+            if half_elapsed >= half_elapsed_target {
+                half_mark = Some((total_frames, half_elapsed));
+            }
+        }
+
         sim_now += target_period;
         let frame_start = Instant::now();
         cloud.rain_at(&mut frame, sim_now);
@@ -280,6 +325,45 @@ pub(crate) fn run_premium_benchmark_silent(cfg: &CloudConfig) -> std::io::Result
         total_drawn_cells,
     );
     let perf_metrics = perf_after.delta(&perf_before);
+
+    // NIGHT-dragon-fly-1 (B2): finalize the samplers (premium parity).
+    let (peak_rss_kb, avg_rss_kb, rss_samples, rss_supported) = rss.finalize();
+    let (avg_cpu_percent, peak_cpu_percent, cpu_samples, cpu_supported) = cpu.finalize();
+    let rusage_delta = match (crate::usagestat::ResourceSnapshot::now(), rusage_start) {
+        (Some(end), Some(start)) => Some(end.delta_since(&start)),
+        _ => None,
+    };
+
+    // NIGHT-dragon-fly-1 (B3): real drift halves (premium parity).
+    let (first_half_fps, second_half_fps, fps_drift_percent) = if let Some((hf, hs)) = half_mark {
+        let first_fps = if hs > 0.0 { hf as f64 / hs } else { 0.0 };
+        let second_frames = total_frames.saturating_sub(hf);
+        let second_elapsed = (total_elapsed_s - hs).max(BENCH_ELAPSED_MIN_S);
+        let second_fps = second_frames as f64 / second_elapsed;
+        let drift = if first_fps > 0.0 {
+            (first_fps - second_fps) / first_fps * 100.0
+        } else {
+            0.0
+        };
+        (Some(first_fps), Some(second_fps), Some(drift))
+    } else {
+        (None, None, None)
+    };
+
+    // NIGHT-dragon-fly-1 (field-audit B1 fix): real throughput math,
+    // mirroring the premium path's formulas exactly. The field audit
+    // 2026-11-30 caught the silent path printing dirty_glyphs_per_second
+    // 0 beside cells_drawn_total 71.48M — two fields of one report
+    // contradicting each other (the throughput zeros were hardcoded
+    // placeholders while the draw counters they derive from were live).
+    let glyphs_per_second_theoretical = if drawn_frames > 0 {
+        ((drawn_frames * total_cells as u64) as f64 / elapsed_s).round() as u64
+    } else {
+        0
+    };
+    let dirty_glyphs_per_second = (total_drawn_cells as f64 / elapsed_s).round() as u64;
+    let ansi_bytes_per_second = ((total_drawn_cells * ANSI_BYTES_PER_CELL_ESTIMATE) as f64
+        / elapsed_s.max(0.000_001)) as u64;
 
     // Compute summary metrics
     let avg_fps = (total_frames as f64) / elapsed_s;
@@ -405,23 +489,23 @@ pub(crate) fn run_premium_benchmark_silent(cfg: &CloudConfig) -> std::io::Result
         perf: Some(perf_metrics),
         allocator: Some(alloc_metrics),
         visual: Some(visual_metrics),
-        glyphs_per_second_theoretical: 0,
-        dirty_glyphs_per_second: 0,
-        ansi_bytes_per_second: 0,
+        glyphs_per_second_theoretical,
+        dirty_glyphs_per_second,
+        ansi_bytes_per_second,
         active_streams_avg: 0,
         total_drawn_cells,
         elapsed_s,
         total_frames,
         drawn_frames,
-        peak_rss_kb: None,
-        avg_rss_kb: None,
-        rss_samples: 0,
-        rss_supported: false,
-        avg_cpu_percent: None,
-        peak_cpu_percent: None,
-        cpu_samples: 0,
-        cpu_supported: false,
-        rusage_delta: None,
+        peak_rss_kb,
+        avg_rss_kb,
+        rss_samples,
+        rss_supported,
+        avg_cpu_percent,
+        peak_cpu_percent,
+        cpu_samples,
+        cpu_supported,
+        rusage_delta,
         env: crate::envstat::EnvSnapshot::collect(),
         avg_sim_ms,
         avg_render_ms,
@@ -429,9 +513,9 @@ pub(crate) fn run_premium_benchmark_silent(cfg: &CloudConfig) -> std::io::Result
         max_sim_ms: 0.0,
         max_render_ms: 0.0,
         max_io_ms: 0.0,
-        first_half_fps: None,
-        second_half_fps: None,
-        fps_drift_percent: None,
+        first_half_fps,
+        second_half_fps,
+        fps_drift_percent,
         bench_duration_secs,
         cosmetics: CosmeticsReport {
             mode: cosmetics,

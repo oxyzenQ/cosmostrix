@@ -39,8 +39,12 @@ use crate::cpustat;
 pub(crate) const CPU_SAMPLE_INTERVAL: Duration = Duration::from_millis(200);
 
 /// Upper bound for displayed CPU% — keeps field width stable in the report.
-/// Values >100% on a single-thread renderer indicate measurement error.
-const CPU_PERCENT_DISPLAY_MAX: f64 = 999.9;
+/// NIGHT-dragon-fly-1 (field-audit B6 fix): was 999.9, which let a
+/// timer-jitter sample print 105.0% beside the report's own caveat line
+/// claiming ">100% would indicate measurement error" — the report
+/// contradicting itself on one screen. A single-thread renderer cannot
+/// exceed one core, so the clamp sits at exactly 100.
+const CPU_PERCENT_DISPLAY_MAX: f64 = 100.0;
 
 /// Tracks CPU% during the measurement phase.
 ///
@@ -103,9 +107,11 @@ impl CpuTracker {
         }
         let cpu_delta_ns = cpu_ns_now.saturating_sub(cpu_ns_prev) as f64;
         let percent = (cpu_delta_ns / wall_delta_ns as f64) * 100.0;
-        // Clamp to [0, CPU_PERCENT_DISPLAY_MAX] — values >100% on a
-        // single-thread renderer indicate measurement error; the cap keeps
-        // field width stable in the report.
+        // Clamp to [0, CPU_PERCENT_DISPLAY_MAX] — per-interval timer
+        // jitter can push a single reading slightly past 100% on a
+        // single-thread renderer (field audit: peak 105.0% printed
+        // beside the caveat ">100% = measurement error"); clamping at
+        // 100 keeps the report self-consistent and the field width stable.
         let percent = percent.clamp(0.0, CPU_PERCENT_DISPLAY_MAX);
 
         self.sum_percent += percent;

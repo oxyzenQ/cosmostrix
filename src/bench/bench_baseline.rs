@@ -124,6 +124,22 @@ pub(crate) fn compare_with_baseline(baseline_path: &str, current_json: &str) -> 
         "──────"
     );
 
+    // NIGHT-dragon-fly-1 (field-audit B5 fix): the frame-time rows
+    // (p99/avg, sub-millisecond values) went through humanize_f64 and
+    // rendered as "0" — a CI-gating metric displayed as zero undermines
+    // trust (field audit 2026-11-30: real 0.0147ms values printed "0"
+    // in BOTH columns of the comparison table). Frame-time keys now
+    // render with millisecond precision; every other key keeps the
+    // humanize form. The delta math in the loop is untouched — it
+    // always operated on the raw f64 values, so verdicts never changed.
+    let fmt_value = |key: &str, v: f64| -> String {
+        if key.ends_with("_frame_time_ms") {
+            format!("{v:.3}ms")
+        } else {
+            crate::humanize::humanize_f64(v)
+        }
+    };
+
     for (key, label, threshold) in COMPARE_METRICS {
         let base_val = baseline.get(*key).and_then(|v| v.parse::<f64>().ok());
         let curr_val = current.get(*key).and_then(|v| v.parse::<f64>().ok());
@@ -165,8 +181,8 @@ pub(crate) fn compare_with_baseline(baseline_path: &str, current_json: &str) -> 
                 println_safe!(
                     "  {:<25} {:>12} {:>12} {:>+9.2}% {:>8}",
                     label,
-                    crate::humanize::humanize_f64(bv),
-                    crate::humanize::humanize_f64(cv),
+                    fmt_value(key, bv),
+                    fmt_value(key, cv),
                     pct,
                     status
                 );

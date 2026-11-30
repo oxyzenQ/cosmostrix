@@ -231,9 +231,9 @@ pub(crate) fn format_backpressure_section(
 /// is interactive-mode only (sets event_loop auto-exit deadline) and has no
 /// effect in --benchmark / --bench-frames / --bench-all mode.
 pub(crate) fn resolve_bench_duration_args(input: &Option<String>) -> Option<u64> {
-    input
-        .as_ref()
-        .map(|s| crate::ux::or_exit(crate::cli_parse::parse_duration("--bench-duration", s)))
+    input.as_ref().map(|s| {
+        crate::ux::or_exit_with_usage(crate::cli_parse::parse_duration("--bench-duration", s))
+    })
 }
 
 /// Collect warnings about CLI flags that are misleading or have NO effect
@@ -254,12 +254,16 @@ fn collect_bench_noop_warnings(args: &Args, fps_user_set: bool) -> Vec<&'static 
         // cosmetics harness never runs in that combination.
         warns.push("--bench-cosmetics ignored (--bench-all takes precedence)");
     }
-    if args.bench_frames.is_some() && args.benchmark && args.bench_cosmetics {
-        warns.push(
-            "--bench-cosmetics ignored (--bench-frames is the legacy N-frame \
-             path; the harness runs only in --benchmark mode)",
-        );
-    }
+    // NIGHT-dragon-fly-1 (field-audit F1/B4 fix): the guard that warned
+    // "--bench-cosmetics ignored" when --bench-frames rode along was
+    // REMOVED — it was FALSE. Dispatch precedence is
+    // `--bench-all > --benchmark > --bench-frames`, so with --benchmark
+    // present the cosmetics harness DOES run and the only true warning
+    // is "--bench-frames ignored" below; the removed warn contradicted
+    // the honesty contract (release-binary field audit 2026-11-30: the
+    // harness banner printed while the warn claimed it was ignored).
+    // The --bench-all shadow warn above stays: there the harness
+    // genuinely never runs.
     if args.bench_all && args.bench_frames.is_some() {
         warns.push("--bench-frames ignored (--bench-all takes precedence)");
     }

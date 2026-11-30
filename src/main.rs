@@ -652,10 +652,10 @@ fn main() -> std::io::Result<()> {
     // Default: true (async variable pacing on). --async-mode false = uniform.
     let effective_async = args.async_mode.unwrap_or(true);
 
-    // Parse --screen-size once here so verbose block and CloudConfig both
-    // see the same validated value (previously verbose used .ok().flatten()
-    // which silently swallowed parse errors).
-    let screen_size = crate::ux::or_exit(crate::cli_parse::parse_screen_size_optional(
+    // Parse --screen-size once so verbose + CloudConfig agree (the old
+    // .ok().flatten() swallowed parse errors). NIGHT-dragon-fly-1 (C5):
+    // with-usage variant — CLI VALUE errors render the Usage scaffold.
+    let screen_size = crate::ux::or_exit_with_usage(crate::cli_parse::parse_screen_size_optional(
         &args.screen_size,
     ));
 

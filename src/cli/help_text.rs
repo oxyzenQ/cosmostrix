@@ -672,6 +672,7 @@ Diagnostics:
         4. stty sane: restore terminal line discipline (raw mode off)
         5. reset + tput reset: external terminal reset utilities
       Also resets scroll region, character set, and auto-wrap.
+      Repeat-safe: an accidental double invocation is harmless (idempotent).
       cosmostrix --reset-terminal
   -v, --verbose   Print diagnostic info to stderr before launching. Shows
       config path, resolved values, terminal detection, system feeling

@@ -347,8 +347,14 @@ pub(crate) fn print_show_scene(
 ) -> Result<(), String> {
     // 1. Built-in scene lookup.
     if let Some(info) = crate::scene::get_scene(name) {
+        // NIGHT-dragon-fly-1 (field-audit F2 fix): the generic
+        // print_usage_note trailer is GONE here — show_scene_text already
+        // ends with its own specific pointer ("Use: cosmostrix --scene
+        // <name>"), so the trailer printed a SECOND, hanging usage line
+        // under it (owner field report 2026-11-30). One targeted pointer
+        // beats a doubled generic one; the list printers below keep the
+        // trailer because they have no specific pointer of their own.
         print!("{}", crate::scene::show_scene_text(info));
-        crate::report::print_usage_note(color_enabled_stdout());
         return Ok(());
     }
 
@@ -357,11 +363,12 @@ pub(crate) fn print_show_scene(
     let custom_scenes = crate::scene_custom::collect_custom_scenes(cfg);
     let normalized = name.trim().to_ascii_lowercase();
     if let Some(custom) = custom_scenes.get(&normalized) {
+        // NIGHT-dragon-fly-1 (F2): same as above — show_custom_scene_text
+        // ends with its own "Use: cosmostrix --scene-custom <name>" pointer.
         print!(
             "{}",
             crate::scene_custom::show_custom_scene_text(&normalized, custom)
         );
-        crate::report::print_usage_note(color_enabled_stdout());
         return Ok(());
     }
 

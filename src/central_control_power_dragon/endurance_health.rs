@@ -36,6 +36,26 @@
 //!   self-healer uses this band to trigger an immediate frame invalidate
 //!   + memory reclaim hint (see `self_healer.rs`).
 //!
+//! ## NIGHT-dragon-fly-1 field-audit hardening (2026-11-30)
+//!
+//! Two identical clean 8s interactive runs scored 81.1 ("healthy") then
+//! 59.6 ("investigate") — the label armed the self-healer on the noisy
+//! run. Two fixes:
+//!
+//! 1. Trimmed RSS statistics — the plain population variance let ONE
+//!    transient reading (allocator churn tail, page-cache flush) dominate
+//!    a short window. The trimmed form drops `count/8` readings per tail
+//!    (zero-allocation: fixed 60-slot stack buffer + insertion sort, run
+//!    once per recompute) before mean/variance, so single outliers stop
+//!    sinking the score while sustained instability still lands in the
+//!    same band.
+//! 2. Classification hysteresis — the score moves instantly (transparent
+//!    to operators), but the LABEL (which arms the self-healer) needs the
+//!    worse band on `DOWNGRADE_HOLD` consecutive recomputes to move down;
+//!    recovery is immediate. At the recompute cadence (every 60 frames)
+//!    the hold adds ~1–2 s — far below any real drift, while killing the
+//!    single-window flap.
+//!
 //! ## Weighting
 //!
 //! The score is a weighted average: memory 40%, frame utilization 35%,
@@ -86,6 +106,14 @@ pub(crate) struct EnduranceHealth {
     ctxt_switch_set: bool,
     /// Last computed score.
     score: f64,
+    /// NIGHT-dragon-fly-1 (C1): the last STABLE classification label —
+    /// moves down only after `DOWNGRADE_HOLD` consecutive worse-band
+    /// recomputes, moves up immediately. The score itself is always
+    /// live.
+    label: &'static str,
+    /// NIGHT-dragon-fly-1 (C1): consecutive worse-band recomputes seen
+    /// since the last label change (the downgrade hold counter).
+    pending_downgrade: u32,
     /// Number of updates received.
     updates: u64,
 }
@@ -93,6 +121,12 @@ pub(crate) struct EnduranceHealth {
 impl EnduranceHealth {
     /// Number of RSS samples required before the score is meaningful.
     const MIN_SAMPLES: usize = 5;
+
+    /// NIGHT-dragon-fly-1 (C1): consecutive worse-band recomputes required
+    /// before the classification label moves down. recompute() runs once
+    /// per 60 frames, so the hold adds ~1–2 s — below any real drift,
+    /// above the single-window noise that flapped the field audit.
+    const DOWNGRADE_HOLD: u32 = 3;
 
     pub(crate) fn new() -> Self {
         Self {
@@ -104,6 +138,8 @@ impl EnduranceHealth {
             ctxt_switch_ema: 0.0,
             ctxt_switch_set: false,
             score: 100.0,
+            label: "healthy",
+            pending_downgrade: 0,
             updates: 0,
         }
     }
@@ -172,8 +208,11 @@ impl EnduranceHealth {
         // CC2-07: formula is `100 - var*0.1`, so variance of 0 → score 100,
         // variance of 1000 (≈32 KB std dev) → score 0. The previous comment
         // said 10000 (100 KB²) which was off by 10×.
-        let mean = self.rss_mean();
-        let var = self.rss_variance(mean);
+        // NIGHT-dragon-fly-1 (C1): the variance is now TRIMMED (count/8
+        // readings dropped per tail) so one transient outlier cannot
+        // dominate a short window — see the module docs and the
+        // single_transient_rss_spike test.
+        let var = self.rss_trimmed_variance();
         let rss_score = (100.0 - (var * 0.1)).clamp(0.0, 100.0);
 
         // Frame work utilization score: lower utilization = higher score.
@@ -193,6 +232,32 @@ impl EnduranceHealth {
 
         // Weighted average: memory 40%, jitter 35%, context switches 25%.
         self.score = rss_score * 0.4 + jitter_score * 0.35 + ctxt_score * 0.25;
+
+        // NIGHT-dragon-fly-1 (C1): classification hysteresis. The score is
+        // live; the LABEL that arms the self-healer requires sustained
+        // confirmation before moving DOWN (DOWNGRADE_HOLD consecutive
+        // worse-band recomputes) and recovers immediately. Field audit:
+        // two identical clean 8s runs scored 81.1 → 59.6 and the noisy
+        // one armed the mitigation on transient RSS noise alone.
+        let target = if self.score >= 80.0 {
+            "healthy"
+        } else if self.score >= 60.0 {
+            "degraded"
+        } else {
+            "investigate"
+        };
+        if Self::band_rank(target) <= Self::band_rank(self.label) {
+            // Same band or recovered — immediate, resets the hold.
+            self.label = target;
+            self.pending_downgrade = 0;
+        } else {
+            // Worse band — require sustained confirmation.
+            self.pending_downgrade = self.pending_downgrade.saturating_add(1);
+            if self.pending_downgrade >= Self::DOWNGRADE_HOLD {
+                self.label = target;
+                self.pending_downgrade = 0;
+            }
+        }
     }
 
     /// Current health score (0–100).
@@ -200,14 +265,18 @@ impl EnduranceHealth {
         self.score
     }
 
-    /// Human-readable classification.
+    /// Human-readable classification (NIGHT-dragon-fly-1: the hysteresis
+    /// label — see `DOWNGRADE_HOLD`; the score itself is always live).
     pub(crate) fn classification(&self) -> &'static str {
-        if self.score >= 80.0 {
-            "healthy"
-        } else if self.score >= 60.0 {
-            "degraded"
-        } else {
-            "investigate"
+        self.label
+    }
+
+    /// Band rank for the hysteresis comparison (lower = better).
+    fn band_rank(band: &'static str) -> u8 {
+        match band {
+            "healthy" => 0,
+            "degraded" => 1,
+            _ => 2,
         }
     }
 
@@ -228,6 +297,36 @@ impl EnduranceHealth {
             .map(|&v| (v - mean) * (v - mean))
             .sum();
         sum_sq / self.rss_count as f64
+    }
+
+    /// NIGHT-dragon-fly-1 (field-audit C1 fix): trimmed population
+    /// variance of the RSS ring — `count/8` readings dropped per tail
+    /// before the variance. Zero-allocation: a fixed 60-slot stack
+    /// buffer + insertion sort, executed once per recompute (every 60
+    /// frames), so the cost is invisible. Below 8 samples nothing is
+    /// trimmed (`MIN_SAMPLES` floor and the existing calibration tests
+    /// operate on the plain population, unchanged).
+    fn rss_trimmed_variance(&self) -> f64 {
+        let k = self.rss_count / 8;
+        if k == 0 {
+            let mean = self.rss_mean();
+            return self.rss_variance(mean);
+        }
+        let mut buf = [0.0f64; 60];
+        buf[..self.rss_count].copy_from_slice(&self.rss_samples[..self.rss_count]);
+        for i in 1..self.rss_count {
+            let key = buf[i];
+            let mut j = i;
+            while j > 0 && buf[j - 1] > key {
+                buf[j] = buf[j - 1];
+                j -= 1;
+            }
+            buf[j] = key;
+        }
+        let kept = self.rss_count - 2 * k;
+        let middle = &buf[k..k + kept];
+        let mean = middle.iter().sum::<f64>() / kept as f64;
+        middle.iter().map(|&v| (v - mean) * (v - mean)).sum::<f64>() / kept as f64
     }
 }
 
@@ -321,6 +420,9 @@ mod tests {
     fn health_score_investigate_needs_rss_instability() {
         // The "investigate" band must still be reachable the way it was
         // designed: memory instability (RSS variance) dominates the score.
+        // NIGHT-dragon-fly-1 (C1): the LABEL now needs DOWNGRADE_HOLD
+        // consecutive worse-band recomputes (hysteresis), so the test
+        // recomputes three times on the same sustained-instability window.
         let mut h = EnduranceHealth::new();
         for i in 0..10 {
             h.push_rss(2800.0 + (i as f64) * 120.0); // large swings → high variance
@@ -328,12 +430,72 @@ mod tests {
         h.push_frame_utilization(1.5);
         h.push_ctxt_rate(120.0);
         h.recompute();
+        h.recompute();
+        h.recompute();
         assert!(
             h.score() < 60.0,
             "RSS instability + saturation must reach investigate, got {}",
             h.score()
         );
         assert_eq!(h.classification(), "investigate");
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn classification_hysteresis_single_bad_window_holds_label() {
+        // NIGHT-dragon-fly-1 (C1): one noisy recompute must NOT flip the
+        // label — the field audit saw two identical clean 8s runs score
+        // 81.1 then 59.6, and the noisy run armed the self-healer. The
+        // score moves instantly; the label needs DOWNGRADE_HOLD (3)
+        // consecutive bad windows.
+        let mut h = EnduranceHealth::new();
+        for i in 0..10 {
+            h.push_rss(2800.0 + (i as f64) * 120.0);
+        }
+        h.push_frame_utilization(1.5);
+        h.push_ctxt_rate(120.0);
+        h.recompute();
+        assert_eq!(
+            h.classification(),
+            "healthy",
+            "hold 1: label must not move yet"
+        );
+        h.recompute();
+        assert_eq!(
+            h.classification(),
+            "healthy",
+            "hold 2: label must not move yet"
+        );
+        h.recompute();
+        assert_eq!(
+            h.classification(),
+            "investigate",
+            "hold 3: sustained badness moves the label"
+        );
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn single_transient_rss_spike_does_not_sink_the_score() {
+        // NIGHT-dragon-fly-1 (C1): trimmed variance — one outlier reading
+        // in a short window must not dominate. Nine stable readings plus
+        // one spike: the plain population variance of this window is
+        // ~176000 KB² (rss_score 0), the trimmed form (count 10 → 1
+        // reading dropped per tail) removes the spike entirely.
+        let mut h = EnduranceHealth::new();
+        for _ in 0..9 {
+            h.push_rss(2800.0);
+        }
+        h.push_rss(4200.0); // one transient spike (allocator churn tail)
+        h.push_frame_utilization(0.3);
+        h.push_ctxt_rate(60.0);
+        h.recompute();
+        assert!(
+            h.score() >= 80.0,
+            "a single transient spike must not sink the score, got {}",
+            h.score()
+        );
+        assert_eq!(h.classification(), "healthy");
     }
 
     #[test]

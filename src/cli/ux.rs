@@ -218,6 +218,22 @@ pub(crate) fn or_exit<T, E: AsRef<str>>(r: Result<T, E>) -> T {
     }
 }
 
+/// NIGHT-dragon-fly-1 (field-audit C5 fix): like `or_exit`, but the
+/// error renders the usage line between the message and the footer —
+/// the same scaffold every clap value-parser error prints. The field
+/// audit 2026-11-30 caught `--screen-size '0x10'` rendering WITHOUT
+/// the `Usage: cosmostrix [options]` line while all its sibling input
+/// errors (`--fps 999`, `--speed 500`, `--duration 2d`, ...) carried
+/// it — one error family, two shapes. Manual CLI VALUE parse errors
+/// (screen-size, --bench-duration) route through this variant so the
+/// scaffold is uniform again.
+pub(crate) fn or_exit_with_usage<T, E: AsRef<str>>(r: Result<T, E>) -> T {
+    match r {
+        Ok(v) => v,
+        Err(e) => die_input_with_usage(e),
+    }
+}
+
 // ── Clap error bridge ──────────────────────────────────────────────────────
 
 /// Case-insensitive option-suggestion fallback for clap UnknownArgument
