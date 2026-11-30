@@ -720,27 +720,15 @@ else
 	skip "python3 not installed — skipping (name-case unchecked)"
 fi
 
-# ── 19. Release-notes shape contract (dinner-11) ───────────────────────
-# The release-body generator had zero automated coverage: a regression
-# in its positional CLI or its render guards would only surface at the
-# next release publish — exactly the geometry that killed zelynic's
-# v11.0.0 stable (its generator's flag parser rejected the legal-empty
-# --since-stable "" that only a stable cut produces; the rc series
-# never tripped it). check-release-notes-shapes.sh re-executes the
-# generator through its real CLI against a hermetic temp git repo for
-# every documented shape, so the contract is enforced on every push
-# instead of at the next tag.
-header "Release-Notes Shape Contract (check-release-notes-shapes.sh)"
-if [ -f scripts/gates/check-release-notes-shapes.sh ]; then
-	if bash scripts/gates/check-release-notes-shapes.sh 2>&1; then
-		info "release-notes shapes: the generator honors its full invocation contract"
-		PASS=$((PASS + 1))
-	else
-		fail "release-notes shapes: the generator broke its shape contract (see the shape list above)"
-	fi
-else
-	skip "check-release-notes-shapes.sh not found — skipping (tree fault: the gate script itself is missing)"
-fi
+# ── 19. (retired, night-simple-1) ───────────────────────────────────────
+# The release-notes shape contract gate lived here (dinner-11): it
+# re-executed the custom release-body generator through its real CLI
+# against a hermetic temp git repo for every documented shape, so a
+# CLI regression surfaced on every push instead of at the next tag.
+# night-simple-1 (owner mandate 2026-11-30) retired the generator
+# itself - the release page renders GitHub's native generated notes -
+# so the generator, its shape gate, and this seat went together; a
+# gate for code that no longer exists is not zero maintenance.
 
 # ── 20. Actions-Pin Health (night-improve-8) ────────────────────────────
 # zelynic NIGHT-improve-39/40 lineage: the CI estate's `uses:` pins
