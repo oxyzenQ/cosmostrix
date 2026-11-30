@@ -8,10 +8,12 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # cosmostrix Visual Preset Switcher — Preset Battle Round 2
 #
-# Switches the 17-parameter visual preset in src/central_control_rains/mod.rs
-# between the reigning champion (Cinema Noir) and the round-2 challenger
-# presets, so each can be A/B tested on a real terminal before the owner
-# declares a new champion.
+# Switches the visual preset package across src/central_control_rains
+# (mod.rs, atmosphere.rs, parallax.rs) between the round-2 preset tables,
+# so each can be A/B tested on a real terminal. The 2026-08-23 owner
+# verdict crowned Deep Focus; docs/VISUAL_IDENTITY.md is the single
+# source of truth for the current identity and cinema-noir is the
+# documented revert seat.
 #
 # USAGE:
 #   ./scripts/depth/apply-visual-preset.sh <preset>   # apply a preset
@@ -21,10 +23,12 @@
 # After applying, rebuild for the change to take effect:
 #   ./scripts/build.sh release   (named-alias dispatch: cargo pro-linux-amd64-v3-musl on AVX2 hosts)
 #
-# The script patches ONLY the 17 battle parameters (the preset identity
-# package). The Option F inherited values (speed / length / density /
-# selfbloom / monolith layers) are identical in every preset and are never
-# touched.
+# The script patches ONLY the 16 switchable battle parameters (the preset
+# identity package). The 17th battle constant, PHOSPHOR_DECAY_RATE, went
+# calibration-derived (phosphor_calibration.rs) after the battle and is
+# no longer preset-switchable, so it left the tables. The Option F
+# inherited values (speed / length / density / selfbloom / monolith
+# layers) are identical in every preset and are never touched.
 #
 # Preset definitions and design rationale:
 #   docs/research/PRESET_BATTLE_2.md
@@ -34,14 +38,19 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-TARGET="${REPO_ROOT}/src/central_control_rains/mod.rs"
+CR_BASE="${REPO_ROOT}/src/central_control_rains"
 
-if [ ! -f "$TARGET" ]; then
-	echo "ERROR: $TARGET not found" >&2
-	exit 1
-fi
+# The battle constants were relocated by the atmosphere and parallax
+# extractions; each preset constant now lives in exactly one of these
+# three files (see CONST_HOME in the embedded reader below).
+for f in mod.rs atmosphere.rs parallax.rs; do
+	if [ ! -f "${CR_BASE}/${f}" ]; then
+		echo "ERROR: ${CR_BASE}/${f} not found" >&2
+		exit 1
+	fi
+done
 
-python3 - "$TARGET" "$@" <<'PYTHON_SCRIPT'
+python3 - "$CR_BASE" "$@" <<'PYTHON_SCRIPT'
 import re
 import sys
 from pathlib import Path
@@ -65,7 +74,6 @@ PRESETS = {
         "PARALLAX_SATURATION_MULT": "[0.50, 0.84, 1.12]",
         "PARALLAX_HEAD_BLOOM_MULT": "[0.48, 0.74, 1.30]",
         "PARALLAX_CONTRAST_REDUCTION": "[0.50, 0.18, 0.0]",
-        "PHOSPHOR_DECAY_RATE": "5.0",
         "PHOSPHOR_LAYER_DECAY_MULT": "[2.0, 1.2, 0.6]",
         "PHOSPHOR_BOTTOM_DECAY_MULT": "2.0",
         "HEAD_BLOOM_INTENSITY": "0.40",
@@ -85,7 +93,6 @@ PRESETS = {
         "PARALLAX_SATURATION_MULT": "[0.52, 0.84, 1.10]",
         "PARALLAX_HEAD_BLOOM_MULT": "[0.48, 0.74, 1.24]",
         "PARALLAX_CONTRAST_REDUCTION": "[0.50, 0.18, 0.0]",
-        "PHOSPHOR_DECAY_RATE": "5.5",
         "PHOSPHOR_LAYER_DECAY_MULT": "[1.9, 1.15, 0.65]",
         "PHOSPHOR_BOTTOM_DECAY_MULT": "1.8",
         "HEAD_BLOOM_INTENSITY": "0.36",
@@ -105,7 +112,6 @@ PRESETS = {
         "PARALLAX_SATURATION_MULT": "[0.44, 0.80, 1.06]",
         "PARALLAX_HEAD_BLOOM_MULT": "[0.44, 0.70, 1.22]",
         "PARALLAX_CONTRAST_REDUCTION": "[0.58, 0.22, 0.04]",
-        "PHOSPHOR_DECAY_RATE": "4.2",
         "PHOSPHOR_LAYER_DECAY_MULT": "[2.2, 1.3, 0.55]",
         "PHOSPHOR_BOTTOM_DECAY_MULT": "2.4",
         "HEAD_BLOOM_INTENSITY": "0.34",
@@ -125,7 +131,6 @@ PRESETS = {
         "PARALLAX_SATURATION_MULT": "[0.56, 0.86, 1.14]",
         "PARALLAX_HEAD_BLOOM_MULT": "[0.52, 0.76, 1.28]",
         "PARALLAX_CONTRAST_REDUCTION": "[0.42, 0.14, 0.0]",
-        "PHOSPHOR_DECAY_RATE": "6.0",
         "PHOSPHOR_LAYER_DECAY_MULT": "[1.8, 1.1, 0.55]",
         "PHOSPHOR_BOTTOM_DECAY_MULT": "1.7",
         "HEAD_BLOOM_INTENSITY": "0.42",
@@ -133,29 +138,55 @@ PRESETS = {
 }
 
 PRESET_LABELS = {
-    "cinema-noir": "Cinema Noir (reigning champion)",
-    "deep-focus": "Deep Focus (challenger 1 - endurance)",
+    "cinema-noir": "Cinema Noir (round-2 incumbent, the revert seat)",
+    "deep-focus": "Deep Focus (round-2 champion, the current identity)",
     "celluloid": "Celluloid (challenger 2 - film stock)",
     "late-broadcast": "Late Broadcast (challenger 3 - luminous)",
 }
 
 
-def read_values(text):
-    """Extract the current value of every battle constant from the source."""
+# Where each battle constant lives since the atmosphere and parallax
+# extractions (mod.rs keeps the frame-treatment and bloom constants).
+CONST_HOME = {
+    "EDGE_FADE_TOP_MIN": "mod.rs",
+    "EDGE_FADE_BOTTOM_MIN": "mod.rs",
+    "EDGE_FADE_BOTTOM_ROWS": "mod.rs",
+    "EDGE_FADE_BOTTOM_LIP": "mod.rs",
+    "HEAD_BLOOM_INTENSITY": "mod.rs",
+    "VIGNETTE_INTENSITY": "atmosphere.rs",
+    "VIGNETTE_INNER_RADIUS": "atmosphere.rs",
+    "CRT_VIGNETTE_EDGE_FACTOR": "atmosphere.rs",
+    "RAIN_SHADOW_PCT": "atmosphere.rs",
+    "RAIN_SHADOW_FLOOR": "atmosphere.rs",
+    "PARALLAX_BRIGHTNESS_MULT": "parallax.rs",
+    "PARALLAX_SATURATION_MULT": "parallax.rs",
+    "PARALLAX_HEAD_BLOOM_MULT": "parallax.rs",
+    "PARALLAX_CONTRAST_REDUCTION": "parallax.rs",
+    "PHOSPHOR_LAYER_DECAY_MULT": "parallax.rs",
+    "PHOSPHOR_BOTTOM_DECAY_MULT": "parallax.rs",
+}
+
+
+def const_pattern(name):
+    return re.compile(
+        r"^pub\(crate\) const " + name + r": [^=]+ = ([^;]+);$", re.MULTILINE
+    )
+
+
+def read_values(texts):
+    """Extract the current value of every battle constant from its home file."""
     values = {}
     for name in next(iter(PRESETS.values())):
-        pattern = re.compile(
-            r"^pub\(crate\) const " + name + r": [^=]+ = ([^;]+);$", re.MULTILINE
-        )
-        m = pattern.search(text)
+        m = const_pattern(name).search(texts[CONST_HOME[name]])
         if m is None:
-            sys.exit(f"ERROR: constant {name} not found in source — aborting")
+            home = CONST_HOME[name]
+            sys.exit(f"ERROR: constant {name} not found in {home} — aborting")
         values[name] = m.group(1).strip()
     return values
 
 
 def main():
-    target = Path(sys.argv[1])
+    base = Path(sys.argv[1])
     cmd = sys.argv[2] if len(sys.argv) > 2 else "show"
 
     if cmd == "list":
@@ -163,8 +194,9 @@ def main():
             print(f"  {key:16} {label}")
         return
 
-    text = target.read_text()
-    current = read_values(text)
+    texts = {name: (base / name).read_text() for name in set(CONST_HOME.values())}
+    originals = dict(texts)
+    current = read_values(texts)
 
     if cmd == "show":
         matches = [
@@ -175,7 +207,7 @@ def main():
         if len(matches) == 1:
             print(f"Active preset: {matches[0]} — {PRESET_LABELS[matches[0]]}")
         elif not matches:
-            print("Active preset: CUSTOM (no preset table matches all 17 values)")
+            print("Active preset: CUSTOM (no preset table matches all 16 values)")
         else:
             print(f"Active preset: ambiguous ({', '.join(matches)})")
         print()
@@ -195,23 +227,28 @@ def main():
     for name, value in table.items():
         if current[name] == value:
             continue
+        home = CONST_HOME[name]
         pattern = re.compile(
             r"^(pub\(crate\) const " + name + r": [^=]+ = )[^;]+;$", re.MULTILINE
         )
-        matches = pattern.findall(text)
+        matches = pattern.findall(texts[home])
         if len(matches) != 1:
             sys.exit(
-                f"ERROR: expected exactly 1 definition of {name}, found "
+                f"ERROR: expected exactly 1 definition of {name} in {home}, found "
                 f"{len(matches)} — aborting without writing"
             )
-        text = pattern.sub(lambda m: m.group(1) + value + ";", text, count=1)
+        texts[home] = pattern.sub(
+            lambda m: m.group(1) + value + ";", texts[home], count=1
+        )
         changed.append((name, current[name], value))
 
     if not changed:
         print(f"Preset '{cmd}' is already active — nothing to do.")
         return
 
-    target.write_text(text)
+    for name, patched in texts.items():
+        if patched != originals[name]:
+            (base / name).write_text(patched)
     print(f"Applied preset: {cmd} — {PRESET_LABELS[cmd]}")
     print()
     print("Changed constants:")
@@ -219,7 +256,7 @@ def main():
         print(f"  {name:32} {old}  ->  {new}")
     print()
     print("Rebuild to see it:  ./scripts/build.sh release")
-    print("Revert to champion: ./scripts/depth/apply-visual-preset.sh cinema-noir")
+    print("Revert to identity: ./scripts/depth/apply-visual-preset.sh deep-focus")
 
 
 main()

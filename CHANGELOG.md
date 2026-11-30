@@ -72,6 +72,34 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-depth-cleanup-2C-1 - the visual preset switcher works again (the extractions had cut its legs off)
+
+- scripts/depth/apply-visual-preset.sh still read all 17 battle
+  constants from src/central_control_rains/mod.rs alone, but 12 of
+  them moved to atmosphere.rs and parallax.rs since the battle, and
+  PHOSPHOR_DECAY_RATE became calibration-derived
+  (phosphor_calibration.rs: 1.0 / (0.025 tau x 5.0 scale) = 8.0), so
+  every command died on the first missing constant and the tool was
+  dead, not just its comment - while VISUAL_IDENTITY.md still
+  instructed applying the champion with it.
+- The switcher now reads and patches each constant in its real home
+  file (mod.rs 5, atmosphere.rs 5, parallax.rs 6 - the 16 switchable
+  parameters) and writes only the files that change; the derived
+  17th constant left the tables and the header explains why. The
+  champion labels caught up to the recorded 2026-08-23 verdict
+  (Deep Focus is the identity, cinema-noir the revert seat).
+- Verified end to end on the real tree: show detects deep-focus
+  (16/16 values match the source), apply cinema-noir patches 15
+  constants across the three files, show then detects cinema-noir,
+  apply deep-focus restores, and git status comes back byte-identical
+  to the pre-test tree.
+- docs/VISUAL_IDENTITY.md synced: the truth sentence, the
+  disambiguation row, the tune section and the constant locations now
+  reflect the three-file layout, and the decay-rate row documents the
+  derivation that preserves the same 8.0. No binary behavior changed
+  (the committed tree is byte-identical to the pre-pass source), so
+  no benchmark A/B applies to this batch.
+
 ### fix: night-depth-cleanup-2C-1 - the incubator README counts catch up to the engine they describe
 
 - The subsystem table still carried the 2026-08-19 relocation-era

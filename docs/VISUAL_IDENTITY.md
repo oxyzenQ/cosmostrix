@@ -20,7 +20,7 @@ and why". It exists because the visual-preset history is spread across
 superseded audit documents (and one deleted research doc), which made the
 current state ambiguous. Every value below was verified against the source
 in August 2026; where this document and any other doc disagree, the source
-(`src/central_control_rains/mod.rs`) wins — and this doc wins over every
+(`src/central_control_rains/`) wins — and this doc wins over every
 other doc.
 
 ---
@@ -30,7 +30,7 @@ other doc.
 | Concept | What it is | Where it lives |
 |---------|-----------|----------------|
 | **Scene `cinematic`** | A scene named "cinematic" in the scene cycle — cosmic zen: slow vast pacing, energy-zen color, zen charset. Also the startup default scene. | `src/scene/mod.rs` |
-| **Cinema Noir preset** | The visual *treatment* of the rain itself — dark entry, gentle dissolve, warm glass, hero pop. Applies to EVERY scene (monolith, matrix, cinematic, …). | `src/central_control_rains/mod.rs` |
+| **Cinema Noir preset** | The visual *treatment* of the rain itself — dark entry, gentle dissolve, warm glass, hero pop. Applies to EVERY scene (monolith, matrix, cinematic, …). | `src/central_control_rains/` |
 
 Saying "the rain is cinematic" means the Cinema Noir treatment. Saying "run
 the cinematic scene" selects the cosmic-zen scene. They are independent: the
@@ -39,7 +39,9 @@ other scene.
 
 ## 2. The Deep Focus Preset — Champion Values (verified in source)
 
-The preset is a 17-parameter coherent package applied on top of the Option F
+The preset is a 17-parameter coherent package (16 of them switchable via
+the preset tool; `PHOSPHOR_DECAY_RATE` went calibration-derived after the
+battle) applied on top of the Option F
 parallax foundation (speed / length / density layers are inherited from
 Option F and unchanged). Deep Focus preserves the Cinema Noir narrative —
 dark entry, hero pop, gentle dissolve — while reducing the two fatigue
@@ -68,7 +70,7 @@ and bright heads, and the heavy lens darkening.
 | `PARALLAX_SATURATION_MULT` | [0.52, 0.84, 1.10] | Slightly muted head color |
 | `PARALLAX_HEAD_BLOOM_MULT` | [0.48, 0.74, 1.24] | Glare control |
 | `PARALLAX_CONTRAST_REDUCTION` | [0.50, 0.18, 0.0] | Fog identity kept from noir |
-| `PHOSPHOR_DECAY_RATE` | 8.0 | ~0.4 s trail — less residual busyness |
+| `PHOSPHOR_DECAY_RATE` | 8.0 (derived) | ~0.4 s trail — less residual busyness; the literal went calibration-derived in `phosphor_calibration.rs` (`1.0 / (0.025 × 5.0)`) and evaluates to the same 8.0 |
 | `PHOSPHOR_LAYER_DECAY_MULT` | [1.9, 1.15, 0.65] | Back clears faster, front lingers |
 | `PHOSPHOR_BOTTOM_DECAY_MULT` | 1.8 | Dissolve lingers slightly |
 | `HEAD_BLOOM_INTENSITY` | 0.36 | Glare control |
@@ -153,8 +155,8 @@ are retained for their analysis quality:
 
 ## 6. How to Tune
 
-- All rain visual constants live in `src/central_control_rains/mod.rs`
-  (plug-and-play control file — edit values, `cargo build --release`).
+- All rain visual constants live in `src/central_control_rains/`
+  (mod.rs, atmosphere.rs, parallax.rs — edit values, `cargo build --release`).
 - To switch between the champion and the round-2 challenger presets:
   `./scripts/depth/apply-visual-preset.sh <name>` (see
   [`docs/research/PRESET_BATTLE_2.md`](research/PRESET_BATTLE_2.md)).
