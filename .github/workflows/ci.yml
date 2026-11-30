@@ -165,19 +165,22 @@ jobs:
       - name: Tests (MSRV compile + invariant lock-suite smoke)
         run: cargo test --all --locked lock_
 
-  # NIGHT-boost-5 (owner mandate 2026-09-24): the display name points
-  # at the canonical local verification entry point, ./scripts/build.sh
-  # check-all -q — green here means the tree compiles clean under
-  # -D warnings, the same contract check-all -q verifies locally, so
-  # the Actions UI names the local command that reproduces the gate.
-  # Born as "Test + Build (debug)"; tests moved to test_partitions
-  # (NIGHT-perf-2) and the compound name stopped matching what the job
-  # does. The job id stays `build_test` so the six downstream
-  # `needs: build_test` references are untouched; note that required
-  # status checks key on the display name, so any branch-protection
-  # rule pinned to the old name needs a one-time update.
+  # NIGHT-boost-5 (owner mandate 2026-09-24) called this job the
+  # mirror of the local entry point, but the mirror had drifted: the
+  # display name grew a prefix, the steps run the strict build script,
+  # and neither is `build.sh check-all -q`. night-focus-1 (2026-11-30)
+  # lands the real thing as the `check` job below - display name IS
+  # the literal invocation, the zelynic NIGHT-boost-11 law, the same
+  # string the owner's main-quality-oxyzenQ ruleset keys its required
+  # status check on. This job keeps its own contract: the strict
+  # debug build gate plus the cross-process replay oracle. Born as
+  # "Test + Build (debug)"; tests moved to test_partitions
+  # (NIGHT-perf-2). The job id stays `build_test` so the six
+  # downstream `needs: build_test` references are untouched; required
+  # status checks key on the display name, so a rename here must be
+  # mirrored in any ruleset that pins it.
   build_test:
-    name: Cosmic Dragon Guard - build.sh -q
+    name: Cosmic Dragon Guard - strict debug build + replay oracle
     runs-on: ubuntu-24.04
     needs: [security, msrv]
     timeout-minutes: 5
@@ -262,6 +265,65 @@ jobs:
           name: replay-digest-debug
           path: replay-digest-debug.txt
           retention-days: 3
+
+  # ── The canonical local gate (night-focus-1, the zelynic shape) ──────
+  # The display name IS the invocation. The owner's
+  # main-quality-oxyzenQ ruleset (imported from zelynic, 2026-11-30)
+  # keys the required status check on this exact context string, so
+  # the run list carries the one command any reader can copy into a
+  # terminal to reproduce the same gate locally - the zelynic
+  # NIGHT-boost-11 law: the name is the invocation, not a description
+  # of it. check-all is the full local contract: fmt, the LOC guards,
+  # the SPDX header check, the version anti-patterns, shellcheck,
+  # ruff, version sync, clippy under -D warnings, the four-target
+  # cross-platform type check, the full test suite, and the audit
+  # lane. The lint and nextest tools install explicitly so no lane
+  # silently skips (a check named check-all that skips half its lanes
+  # is a green lie); cargo-audit stays uninstalled here - the audit
+  # lane skips itself gracefully and the dedicated Security audit job
+  # already covers the advisory signal on every push. Timeout 15: the
+  # zelynic check job's own cap and the ten-minute law's documented
+  # 15-minute ceiling (the cap kani and loom already ride); the first
+  # cold run pays the dependency compile plus four cross-target std
+  # downloads, and rust-cache keeps every later push well inside it.
+  check:
+    name: build.sh check-all -q
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          components: rustfmt, clippy
+
+      - name: Setup cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+
+      - name: Install shellcheck
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+
+      # Unpinned on purpose (owner dependency policy 2026-08-30, see
+      # docs/workflow/ABOUT_CI.md): the latest upstream ruff resolves
+      # at run time.
+      - name: Install ruff
+        run: python3 -m pip install --user --quiet ruff
+
+      # Same unpinned-on-purpose policy as test_partitions below.
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+
+      - name: Run the canonical local gate
+        run: COSMOSTRIX_JOBS="$(nproc)" ./scripts/build.sh check-all -q
 
   # NIGHT-perf-2 (2026-09-20): the full suite (~2950 tests) executes here
   # in two parallel, count-balanced partitions via cargo-nextest. Each

@@ -10,7 +10,7 @@ CI and release pipeline reference. Workflow files live under `.github/workflows/
 
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
-| `ci.yml` | every push + every PR (unfiltered) | fmt, clippy, test, build, security audit, version sync, the registry tarball's size cap (the `package_size` seat: `scripts/gates/check-package-size.sh` asserts the .crate byte count under crates.io's 10,485,760-byte upload cap — the 413 refusal class fails here, not at the registry) |
+| `ci.yml` | every push + every PR (unfiltered) | fmt, clippy, test, build, security audit, version sync, the canonical local gate `build.sh check-all -q` (the `check` seat: the literal invocation the `main-quality-oxyzenQ` ruleset keys its required status check on — night-focus-1), the registry tarball's size cap (the `package_size` seat: `scripts/gates/check-package-size.sh` asserts the .crate byte count under crates.io's 10,485,760-byte upload cap — the 413 refusal class fails here, not at the registry) |
 | `release.yml` | tag push `v*` (CI-gated: waits for the `ci.yml` run on the tagged SHA — NIGHT-improve-1) | 7-platform binaries + checksums + GPG sign + GitHub Release (PGO nitro release packages retired — night-dragon-maintenance-T1) |
 | `kani.yml` | every push + manual dispatch (night-fly-1: no schedule) | Bounded model checking over the proof harnesses (`#[cfg(kani)] kani_proofs`): density band, reseed ladder, blend hull - one micro job per harness, 15-minute cap (night-depth-cleanup-2; tightened from the 30-minute cap of NIGHT-depth-hardening-3) |
 | `loom.yml` | every push + manual dispatch (night-fly-1: no schedule) | Exhaustive interleaving model of the two-flag shutdown handshake under `--cfg loom` (NIGHT-depth-hardening-3) |
@@ -26,10 +26,19 @@ CI and release pipeline reference. Workflow files live under `.github/workflows/
 | `supermassive-kernel.yml` | every push (unfiltered) + manual dispatch | KVM micro-VM lanes on the five-minute law (night-T-1): two artifact builds (baseline-musl floor payload, pro-v3-musl best payload), then the REAL 2.6.27 minimum-kernel floor battery + the latest-mainline best-specs pty battery (night-dragon-maintenance-2) |
 | `soak.yml` | weekly cron (Sun 03:00 UTC / 10:00 WIB) + manual dispatch (maintenance-class lane, night-fly-1) | The 24h determinism-anchored soak (night-frontier-Z6, S5): one long-lived headless render inside the replay-digest anchor (INNOVATIONS entry 32) + the /proc RSS/fd leak census; hosted profile 150 min, `soak_minutes=1440` dispatches the real 24h window on a self-hosted runner — the harness law lives in `scripts/depth/soak_determinism.sh`, this file only schedules and budgets it |
 
-Job naming: the ci.yml keystone job (id `build_test`, the strict debug
-build gate every downstream job depends on) is displayed as
-"build.sh -q" after the local command it mirrors,
-`./scripts/build.sh check-all -q` (NIGHT-boost-5, 2026-09-24).
+Job naming: night-focus-1 (2026-11-30) landed the canonical local
+gate as its own job (id `check`), whose display name IS the literal
+invocation — "build.sh check-all -q" — and whose step runs exactly
+that command (the zelynic NIGHT-boost-11 law: the name is the
+invocation, not a description of it). The estate's branch rulesets
+(main-quality-oxyzenQ, imported from zelynic) key the required status
+check on that exact string, so the context, the display name, and the
+local command are one copy-paste-able contract. The older keystone
+job (id `build_test`, the strict debug build gate every downstream
+job depends on) keeps its own descriptive name, "Cosmic Dragon Guard
+- strict debug build + replay oracle", since NIGHT-boost-5's claim
+that it mirrored the local command had drifted (its steps run the
+strict build script, not check-all; NIGHT-boost-5, 2026-09-24).
 
 ## The ten-minute CI law (owner rule, night-audit-2)
 
@@ -46,7 +55,13 @@ toolchain, or move the work to a release lane. The publish pipelines
 (`release.yml`, `crates-io.yml`) are the deliberate exception — they
 build every release platform in one job and carry their own larger
 caps, and the Sunday soak lane is the other (its long window IS the
-test).
+test). The night-focus-1 canonical-gate job (`check`, display name
+"build.sh check-all -q") rides the same documented 15-minute ceiling
+as the model-checking jobs, never above it: its runtime IS the local
+contract the required check names, so splitting it would break the
+single context the estate's branch rulesets key on — if it ever
+exceeds 15 minutes, the fix is caching or splitting the local
+contract itself, exactly what the law prescribes.
 
 ## Unfiltered triggers (what fires a CI run)
 
