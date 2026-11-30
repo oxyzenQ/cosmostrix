@@ -896,6 +896,25 @@ else
 	skip "cas-census.py or python3 not found — skipping (tree fault: the gate script itself is missing)"
 fi
 
+# ── Evidence hashes (IP-EVIDENCE triple-hash + master immutability) ────────
+# The asset-governance standard's enforcement seat
+# (docs/MASTER-ASSET-GOVERNANCE.md): the IP-EVIDENCE provenance record
+# verifies under its three hash lanes (BLAKE3, SHA-512, SHAKE256 at a
+# 64-byte output) and the frozen master stays byte-identical to the
+# active asset. The gate's BLAKE3 lane prefers the official b3sum CLI
+# and falls back to the project's own pure-Python mirror, so python3
+# and sha512sum are the only hard requirements - the freeze never
+# sleeps behind a missing tool.
+if command -v python3 >/dev/null 2>&1 && command -v sha512sum >/dev/null 2>&1; then
+	if bash scripts/gates/check-evidence-hashes.sh; then
+		pass "evidence hashes"
+	else
+		fail "evidence hashes"
+	fi
+else
+	skip "evidence hashes (python3 or sha512sum not installed — the freeze still runs in the CI wholesale seat)"
+fi
+
 # ── Summary ────────────────────────────────────────────────────────────────
 echo ""
 echo "═══════════════════════════════════════════════════════════════"
