@@ -43,8 +43,8 @@ sufficient and no payment is required.
 
 ## Pricing
 
-All prices are annual, pegged to USD, and payable in cryptocurrency (see
-[Payment](#payment)). Tiers are self-declared by the buyer in good faith.
+All prices are annual and pegged to USD (see [Payment](#payment)). Tiers
+are self-declared by the buyer in good faith.
 
 | Tier                 | Price          | Target                                                        |
 | -------------------- | -------------- | ------------------------------------------------------------- |
@@ -232,45 +232,26 @@ copyleft obligations; no commercial license document is issued.
 
 ## Payment
 
-Payment is USD-pegged: send the cryptocurrency equivalent of the USD price
-at purchase time. The exchange rate is verified via CoinGecko or
-CoinMarketCap at the moment of purchase. The owner-verified receive
-addresses follow.
+Payment is USD-pegged: the settled amount equals the USD price of the
+chosen tier at purchase time. No public receive addresses or payment
+QR codes are published — settlement, including crypto settlement, is
+arranged privately through the licensing contact. Start by emailing
+[oxyzenQ@proton.me](mailto:oxyzenQ@proton.me); the owner replies with
+the exact settlement instructions for the tier and region in question.
 
-### Solana (SOL / USDT-SPL)
-
-```text
-88umzS7abaToaGQVgTVXt5SnuvcjTw2jPSM6Ha2JYmXM
-```
-
-![Solana payment address QR code](assets/qr/solana.png)
-
-### Ethereum (ETH / USDT-ERC20 / USDC-ERC20)
-
-```text
-0x1bCbA21c07B5636a942De27AA7Ee8283cEDb4C3D
-```
-
-![Ethereum payment address QR code](assets/qr/ethereum.png)
-
-### Bitcoin (BTC, Taproot P2TR)
-
-```text
-bc1p88nqysn4p8u9zxwz2pyxs5pl77wllcrk6ca2r2l3ryr3863hxkys5vdkze
-```
-
-![Bitcoin payment address QR code](assets/qr/bitcoin.png)
-
-Network mismatches lose funds permanently — send Solana assets on Solana,
-ERC-20 assets on Ethereum mainnet, and Bitcoin to the Taproot address only.
-Always double-check the address on screen before sending.
+Warning: earlier revisions of this document and the README displayed
+Solana, Ethereum, and Bitcoin Taproot receive addresses. Those
+addresses are retired, the wallet behind them has been deleted, and no
+one controls them anymore. Never send funds to them — however small
+the amount, anything sent there is unrecoverable.
 
 ## Verification Process
 
-1. Send the payment to one of the addresses above.
-2. Email the transaction hash together with your licensing inquiry to
+1. Email your licensing inquiry to
    [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me).
-3. The owner verifies the transaction on-chain.
+2. Agree on the tier, the term, and the settlement channel with the
+   owner.
+3. Settle the payment through the channel agreed in that exchange.
 4. Upon confirmation, a license PDF is issued within 48 hours.
 
 The issued license identifies the licensee, the purchased tier, and the
@@ -285,10 +266,10 @@ validity period.
 
 Commercial licensing is separate from trademark licensing — using the
 cosmostrix name, logo, or branding in derivative products requires written
-permission under [TRADEMARK.md](TRADEMARK.md). The voluntary crypto donation
-addresses in [README.md](README.md) are support tips for the open-source
-project; they are separate from commercial licensing and grant no
-commercial rights.
+permission under [TRADEMARK.md](TRADEMARK.md). Voluntary support through
+Ko-fi ([ko-fi.com/rezky](https://ko-fi.com/rezky)) is a tip for the
+open-source project; it is separate from commercial licensing and grants
+no commercial rights.
 
 <!-- COSMOSTRIX-DISCLAIMER -->
 <!--

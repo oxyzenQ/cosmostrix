@@ -38,6 +38,15 @@ now covered by the three evidence hash manifests
 (`IP-EVIDENCE/manifests/`) instead of this table. The active signed
 set carries one logo plate: the selected master.
 
+night-business-1 (2026-12-01): the three donation qr codes retired
+from `assets/` and from the signed set. The owner withdrew the crypto
+receive addresses the codes encoded — the wallet behind them was
+deleted, no one controls those addresses anymore, and the public
+policy moved to Ko-fi plus direct email contact (README Support,
+COMMERCIAL_LICENSE Payment). Their rows left this table and the
+sidecar through the project's own regenerator; a re-created copy of
+those files is not a signed asset, and the addresses must not return.
+
 Tool: `cargo install b3sum` (the BLAKE3 team's canonical CLI). On a
 host without b3sum, the project's own regenerator reproduces the
 sidecar exactly (its pure-Python BLAKE3 mirror is vector-pinned to
@@ -69,9 +78,6 @@ b3sum $(find . \( -name '*.png' -o -name '*.webp' \) -o -path './gpg/*' | sort)
 | cosmostrix-video.webp | 9,217,878 | `554e86d755351c77d91c7e1d9a8fdd4c88760e174bc02b9bebd4eca24342751f` |
 | gpg/maintainer-47A50AEF4B65AAC2.asc | 4,918 | `639b5d94603e14fa9022cad8e26efff7711bdaedd92f08723ffa96c0b2d90d77` |
 | gpg/pinned-maintainer-fpr.txt | 40 | `dc6108d809afdbbb41756c37ef3ce3eec4b674ed1c8c225678c0103c1e4cfa3b` |
-| qr/bitcoin.png | 575 | `09ec09fcdc4815e23373cb266bb120aa4e1af140fb9d598e117d05478a791b47` |
-| qr/ethereum.png | 494 | `f0f3bf92d1730fe304f57f591ba1ed036449bb13731624e2e5b83c5c9896750b` |
-| qr/solana.png | 595 | `bca56b0a454daf06ff2d57fe401719553e28733e73479de2652a0740a9e87d1a` |
 
 The animated webp (`cosmostrix-video.webp`, the README demo loop) is
 pinned on the same terms: it is as much a brand asset as the master

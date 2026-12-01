@@ -74,6 +74,41 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-business-1 - the public crypto receive addresses retire to the root: Ko-fi plus email contact is the whole policy
+
+- README.md and COMMERCIAL_LICENSE.md carried three crypto receive
+  addresses (Solana, Ethereum, Bitcoin Taproot) for tips and license
+  payments, backed by three payment QR codes under assets/qr/. The
+  owner withdrew the addresses and deleted the wallet behind them: no
+  one controls those addresses anymore. Every payment surface now
+  states the retirement in plain text - never send funds to the old
+  addresses, however small; anything sent there is unrecoverable.
+- Removed to the root: the README Crypto donations section (replaced
+  by a dated public notice carrying the final Oxyzen public policy),
+  the COMMERCIAL_LICENSE address blocks with their QR embeds and the
+  CoinGecko/CoinMarketCap rate prose, the three qr images
+  (assets/qr/ deleted), the three sidecar rows in
+  assets/signature.b3sum (regenerated with the project's own
+  byte-exact regenerator, 8 entries to 5, the five surviving digests
+  byte-identical to the pre-edit sidecar), the matching table rows
+  plus a dated retirement entry in assets/signature-assets.md, and a
+  dated note in assets/tools.md.
+- Payment is now private-by-contact: USD-pegged, settled through
+  `oxyzenQ@proton.me` after an email exchange; COMMERCIAL_LICENSE
+  (pricing intro, Payment, Verification Process, trademark
+  relationship), docs/LICENSING_FAQ.md, and the README
+  commercial-licensing section are synced to the same story. The
+  policy, stated once in README Support and mirrored in
+  COMMERCIAL_LICENSE.md: Ko-fi for financial support, Proton Mail for
+  business and communication, no public crypto donation address,
+  personal wallets stay separate from project infrastructure.
+- The archived era changelog (docs/archive/CHANGELOG-V100.0.6-ERA.md)
+  keeps its historical narrative verbatim: it contains no address
+  strings and no payment instructions, and archive history is not
+  rewritten.
+- Docs, images, and the asset sidecar changed; no Rust code touched,
+  so no benchmark A/B applies.
+
 ### fix: night-depth-cleanup-2C-1 - the scripts README tables claim every script and now list every script
 
 - The gates, dev, ci and release directory rows omitted 11 tracked

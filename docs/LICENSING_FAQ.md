@@ -89,10 +89,11 @@ are discussed in good faith. See the full unauthorized-use warning in
 
 ### Q: How do I pay?
 
-A: In cryptocurrency — Solana, Ethereum, or Bitcoin — pegged to USD at the
-purchase-time exchange rate. Send the payment, then email the transaction
-hash; the owner verifies it on-chain and issues the license PDF within 48
-hours. Payment addresses and the full process are in
+A: Payment is USD-pegged and settled privately — no public payment
+addresses are published. Email
+[oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) and the owner sends the
+exact settlement instructions for the tier and region in question
+(crypto settlement included if preferred). The full process is in
 [COMMERCIAL_LICENSE.md](../COMMERCIAL_LICENSE.md).
 
 ## Hobby use

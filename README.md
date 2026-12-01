@@ -829,13 +829,23 @@ If this project helped you, or saved development time, you can support future ma
 
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/rezky)
 
-### Crypto donations
+### Public notice — crypto receive addresses retired (2026-12-01)
 
-Owner-verified receive addresses (rezky_nightky / oxyzenQ). All three passed offline cryptographic verification (EIP-55 mixed-case checksum for Ethereum, bech32m witness-v1 for Taproot, base58-to-32-byte ed25519 key for Solana). Always double-check the address on screen before sending — network mismatches (e.g., sending USDT-ERC20 to a Solana address, or sending BTC to a non-Taproot address) will permanently lose funds.
+Earlier revisions of this project displayed crypto receive addresses
+(Solana, Ethereum, Bitcoin Taproot) for tips and license payments.
+Those addresses were withdrawn, and the wallet behind them has been
+deleted — no one controls those addresses anymore. If you saw them
+anywhere (this repository, a fork, a mirror, an old README or license
+copy), DO NOT send any funds to them, however small the amount:
+anything sent there is unrecoverable — no owner, no key, no recovery
+path.
 
-- **Solana** — `SOL` / `USDT` (SPL) on Solana mainnet: `88umzS7abaToaGQVgTVXt5SnuvcjTw2jPSM6Ha2JYmXM`
-- **Ethereum** — `ETH` / `USDT` (ERC-20) / `USDC` (ERC-20) on Ethereum mainnet: `0x1bCbA21c07B5636a942De27AA7Ee8283cEDb4C3D`
-- **Bitcoin** — `BTC` on Taproot (P2TR, bech32m, `bc1p`-prefixed — verified Taproot, not native SegWit): `bc1p88nqysn4p8u9zxwz2pyxs5pl77wllcrk6ca2r2l3ryr3863hxkys5vdkze`
+The final Oxyzen public policy is simple and stays this way:
+
+- Ko-fi is the one financial support channel: [ko-fi.com/rezky](https://ko-fi.com/rezky).
+- Proton Mail ([oxyzenQ@proton.me](mailto:oxyzenQ@proton.me)) handles all business, licensing, and communication.
+- There is no public crypto donation address — crypto-settled donations or license purchases are arranged privately through the contact email.
+- Personal wallets remain fully separate from this project's infrastructure.
 
 Support is optional. The project remains open-source.
 
@@ -900,13 +910,14 @@ Full terms, payment instructions, the grandfathering clause, and the
 authoritative pricing table live in
 [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
 
-Payment is USD-pegged and accepted in crypto (Solana, Ethereum, Bitcoin
-Taproot). Prices rise deliberately as the codebase's audited engineering
-value compounds year by year. The $99 Individual tier is retired as of
-this revision; any Individual-tier customer who bought before this
-revision is grandfathered at $99 for the term they bought. See
+Payment is USD-pegged and settled privately — no public payment
+addresses are published. Prices rise deliberately as the codebase's
+audited engineering value compounds year by year. The $99 Individual
+tier is retired as of this revision; any Individual-tier customer who
+bought before this revision is grandfathered at $99 for the term they
+bought. See
 [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)
-for payment addresses, the verification process, the pricing philosophy,
+for the payment process, the pricing philosophy,
 and full terms. For licensing inquiries contact
 [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me).
 
@@ -921,8 +932,8 @@ enforces it with takedowns and legal action.
 See [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md) for the full
 unauthorized-use warning.
 
-The voluntary crypto donations under [Support](#support) above are tips for
-the open-source project — separate from commercial licensing; they grant no
+Voluntary support through Ko-fi under [Support](#support) above is a tip for
+the open-source project — separate from commercial licensing; it grants no
 commercial rights.
 
 ## License

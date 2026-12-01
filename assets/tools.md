@@ -42,6 +42,11 @@ is detectable against the committed bytes. The full table, the
 regenerate command, and the refresh-on-legitimate-change rule live in
 [signature-assets.md](signature-assets.md).
 
+night-business-1 (2026-12-01): the three donation qr codes left
+`assets/` and the signed set — the public crypto receive addresses
+were withdrawn and the policy moved to Ko-fi plus direct email
+contact. The remaining assets keep the same digest law.
+
 ## the master identity provenance
 
 The provenance record for the master logo itself - the archived
