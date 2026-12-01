@@ -74,6 +74,28 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-ci-kernel-best-1 - the kernel-best container apt rides the same ForceIPv4 pin every host apt call already carries
+
+- The Supermassive Kernel lane's kernel-best job failed three times in
+  a row on 2026-12-01 (13:46, 13:56, 14:02 UTC attempts) at "Assemble
+  the kernel-best micro-VM rootfs", each with the same signature:
+  exit 124 after exactly the 45 s + 70 s apt ceilings inside the
+  rootfs container, zero output in between - apt never reached any
+  mirror from the container, while the same step's host-side apt
+  calls (all eight of them across both lanes) completed fine.
+- The asymmetry: every host-side apt-get in supermassive-kernel.yml
+  carries -o Acquire::ForceIPv4=true (the documented mirror-rescue
+  law, night-T-2 / night-netrunner-Z2), but the two container-side
+  docker exec apt calls were left without the pin. A broken
+  docker-bridge IPv6 egress on the runner then consumed both ceilings
+  with connection attempts that never succeed - the exact disease the
+  container's --dns heal (night-T-2 follow-up 15) exists for on the
+  resolver side.
+- The fix is the missing pin on the two container apt calls (update
+  and install), making the container twin byte-consistent with its
+  host twin; ceilings and retry law unchanged. The supermassive-kernel
+  CI lane itself is the verification bench for the fix.
+
 ### audit: night-internal-audit-1 - the malware, spyware and ransomware question answered with re-runnable evidence at the 2e0c552 head
 
 - The owner asked the internal-trust question for the long-term
