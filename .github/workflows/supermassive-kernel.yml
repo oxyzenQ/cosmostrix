@@ -894,22 +894,37 @@ jobs:
           docker exec best-rootfs bash -c '
             # night-netrunner-Z2: the EC2 regional mirror class joins
             # the azure rescue here too (same rationale as the host
-            # side; the stock ubuntu:24.04 image only carries
-            # archive.ubuntu.com, but a mirror-rescued daemon config
-            # can leak regional pins into derived images).
+            # side; a mirror-rescued daemon config can leak regional
+            # pins into derived images).
+            # night-ci-kernel-best-3: the stock image talks to the
+            # round-robin archive.ubuntu.com CDN, and the 2026-12-01
+            # evidence row (host apt 16 s green on the azure pin /
+            # kernel.org rescue inside the same job, container apt dead
+            # five attempts in a row through BOTH the bridge and host
+            # networking with DNS shared) leaves the destination mirror
+            # as the only surviving variable. Route the container onto
+            # mirrors.edge.kernel.org as well - the same rescue CDN the
+            # host side already trusts. The azure/ec2 rules run first
+            # so the generic rule only ever catches the bare host.
             sed -i -e "s|azure\.archive\.ubuntu\.com|mirrors.edge.kernel.org|g" \
               -e "s|[a-z0-9-]*\.ec2\.archive\.ubuntu\.com|mirrors.edge.kernel.org|g" \
+              -e "s|archive\.ubuntu\.com|mirrors.edge.kernel.org|g" \
+              -e "s|security\.ubuntu\.com|mirrors.edge.kernel.org|g" \
               /etc/apt/sources.list /etc/apt/sources.list.d/*.list \
               /etc/apt/sources.list.d/*.sources || true
+            # The evidence probe (night-ci-kernel-best-3): one DNS row
+            # and one TCP row printed before apt, so a future failure
+            # is diagnosed by reading two lines instead of guessing.
+            printf "probe dns: "; getent hosts mirrors.edge.kernel.org || echo FAILED
+            printf "probe tcp: "; timeout 8 bash -c "echo > /dev/tcp/mirrors.edge.kernel.org/80" \
+              && echo reachable || echo unreachable
             # night-T-2 follow-up 15: fast bail first (45s), one generous
             # retry (70s) - a dead mirror reads as a retry, never as a
             # 30-minute hang (zejtron law layer 3, install side).
             # night-ci-kernel-best-1: the IPv4 pin every host-side apt
             # call in this workflow carries was missing on the container
             # twin (the 2026-12-01 13:46 attempt triple-timed out at
-            # exactly 45s + 70s). The pin closed the asymmetry; the
-            # surviving failure class - a dead bridge egress - is
-            # handled one layer up by host networking.
+            # exactly 45s + 70s). The pin closed the asymmetry.
             timeout 45 apt-get -o Acquire::Retries=8 -o Acquire::ForceIPv4=true -o Acquire::http::Timeout=12 \
               -o Acquire::https::Timeout=12 update -qq \
             || timeout 70 apt-get -o Acquire::Retries=8 -o Acquire::ForceIPv4=true -o Acquire::http::Timeout=12 \

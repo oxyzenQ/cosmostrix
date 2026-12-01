@@ -74,6 +74,48 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-ci-kernel-best-3 - the kernel-best rootfs container stops talking to the ubuntu round-robin CDN entirely
+
+- Attempt 4 (with the night-ci-kernel-best-2 host networking) failed
+  with the identical signature: both apt ceilings consumed inside the
+  container, exit 124, while the same job's own host-side steps stayed
+  healthy - "Install qemu + cpio" (host apt) finished in 16 seconds
+  four steps earlier, and the kernel pool fetch over curl took 3
+  seconds. With host networking and shared DNS, the network path and
+  the resolver are ruled out, and the evidence row leaves one
+  surviving variable: the destination mirror. The host talks to the
+  azure regional pin and the mirrors.edge.kernel.org rescue CDN; the
+  container still talked to the archive.ubuntu.com and
+  security.ubuntu.com round-robin CDN, which served only dead nodes
+  to this runner class all afternoon.
+- The fix routes the container's sources onto the same rescue CDN the
+  host side already trusts: archive.ubuntu.com and security.ubuntu.com
+  now rewrite to mirrors.edge.kernel.org after the azure/ec2 rules (so
+  the container inherits byte-consistent mirror behavior with the
+  host). The sed rules were verified locally against a mock ubuntu
+  sources pair (list and deb822 forms, no double rewrite of the
+  azure-pinned lines).
+- The container exec also prints a two-row evidence probe (DNS row
+  plus a TCP row against the rescue CDN) before apt, so any future
+  failure of this step is diagnosed by reading two lines instead of
+  guessing at a fifth hypothesis.
+
+### fix: night-ci-kernel-best-2 - the kernel-best rootfs container moves onto host networking after the bridge egress died
+
+- Attempt 3 (with the night-ci-kernel-best-1 IPv4 pin) failed with the
+  same 45 s + 70 s double-ceiling signature: the container apt never
+  reached any mirror through the docker bridge either. With the
+  address family ruled out, the bridge egress itself was the next
+  suspect layer, and the fix moved the rootfs assembly container onto
+  --network host - the exact network path the host-side apt calls in
+  the same workflow prove out. The --dns heal became moot under host
+  networking (docker would ignore it) and was dropped rather than left
+  as a lie; the mirror rescue, the IPv4 pin, and the ceilings stayed.
+- Attempt 4 kept the signature (the mirror hypothesis in
+  night-ci-kernel-best-3), so this change alone was not the cure - it
+  stays in as the correct fallback layer of the zejtron law and one
+  fewer moving part between the container and the healthy host path.
+
 ### fix: night-ci-kernel-best-1 - the kernel-best container apt rides the same ForceIPv4 pin every host apt call already carries
 
 - The Supermassive Kernel lane's kernel-best job failed three times in
