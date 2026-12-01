@@ -878,7 +878,19 @@ jobs:
           # daemon caught the poisoned Azure resolver at boot, and a
           # container does NOT inherit a host resolv.conf healed after
           # that boot. Hand the container its own clean resolver.
-          docker run --dns 1.1.1.1 --dns 8.8.8.8 --name best-rootfs -d ubuntu:24.04 sleep infinity
+          # night-ci-kernel-best-2 (zejtron law layer 2 continued): the
+          # bridge path itself went dead on 2026-12-01 - four consecutive
+          # attempts (13:46, 13:56, 14:02, 14:08 UTC) consumed both apt
+          # ceilings (45 s + 70 s) with zero output while the host apt
+          # calls in the same job stayed healthy. The IPv4 pin
+          # (night-ci-kernel-best-1) removed one failure class, not this
+          # one: the bridge egress itself is the broken layer. Move the
+          # rootfs container onto host networking - the exact network
+          # path the eight working host apt calls prove out. With host
+          # networking the container rides the host resolver too, so the
+          # --dns heal above becomes moot (docker would ignore it) and
+          # is dropped rather than left as a lie.
+          docker run --network host --name best-rootfs -d ubuntu:24.04 sleep infinity
           docker exec best-rootfs bash -c '
             # night-netrunner-Z2: the EC2 regional mirror class joins
             # the azure rescue here too (same rationale as the host
@@ -892,11 +904,12 @@ jobs:
             # night-T-2 follow-up 15: fast bail first (45s), one generous
             # retry (70s) - a dead mirror reads as a retry, never as a
             # 30-minute hang (zejtron law layer 3, install side).
-            # night-internal-audit-1 watch: the IPv4 pin every host-side
-            # apt call in this workflow carries was missing on the
-            # container twin - a broken docker-bridge IPv6 egress then
-            # consumed both ceilings with zero output (the 2026-12-01
-            # 13:46 attempt triple-timed out at exactly 45s + 70s).
+            # night-ci-kernel-best-1: the IPv4 pin every host-side apt
+            # call in this workflow carries was missing on the container
+            # twin (the 2026-12-01 13:46 attempt triple-timed out at
+            # exactly 45s + 70s). The pin closed the asymmetry; the
+            # surviving failure class - a dead bridge egress - is
+            # handled one layer up by host networking.
             timeout 45 apt-get -o Acquire::Retries=8 -o Acquire::ForceIPv4=true -o Acquire::http::Timeout=12 \
               -o Acquire::https::Timeout=12 update -qq \
             || timeout 70 apt-get -o Acquire::Retries=8 -o Acquire::ForceIPv4=true -o Acquire::http::Timeout=12 \
