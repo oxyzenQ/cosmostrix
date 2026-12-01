@@ -5,6 +5,16 @@
 
 # Security Audit — cosmostrix "Dragon Hunt Security Mode"
 
+> **Internal trust audit added (2026-12-01)**: the malware, spyware,
+> and ransomware question now has its own end-to-end, re-runnable
+> record at
+> [`docs/audits/NIGHT_INTERNAL_AUDIT_1_AUDIT_2026-12-01.md`](audits/NIGHT_INTERNAL_AUDIT_1_AUDIT_2026-12-01.md),
+> re-run at the `2e0c552` head: network, telemetry, destructive
+> filesystem, subprocess/persistence, obfuscation, unsafe, dependency
+> and CI sweeps all hold the pinned surface this document describes,
+> and the enforcement gates (scope-census, unsafe-census,
+> permissions) pass live at that head.
+
 > **SUPERSEDED (2026-08-23)**: This audit's "15 unsafe sites, all sound"
 > verdict was built on an incorrect OS-semantics premise: it justified the
 > madvise(MADV_DONTNEED) site as a "non-destructive hint" (§1, quoting the

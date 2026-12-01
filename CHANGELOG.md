@@ -74,6 +74,36 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### audit: night-internal-audit-1 - the malware, spyware and ransomware question answered with re-runnable evidence at the 2e0c552 head
+
+- The owner asked the internal-trust question for the long-term
+  record: does the project carry malware, spyware, ransomware, or any
+  hidden harmful purpose? The answer is documented end to end in
+  docs/audits/NIGHT_INTERNAL_AUDIT_1_AUDIT_2026-12-01.md, organized
+  by capability class (network, telemetry, destructive filesystem,
+  subprocess/persistence, obfuscation and embedded payloads, unsafe,
+  dependencies, CI) with a file-and-line citation for every claim.
+- The sweep evidence: zero network capability in src/ and build.rs
+  (three raw hits, all "hyperbolic"/"hyperthreading" prose); the one
+  network behavior is the opt-in --check-update GET that sends
+  nothing back; the environment census reads terminal-identity and
+  config-path variables only; the production write surface is the
+  safepath-whitelisted config directory with the single
+  remove_dir_all site sitting inside a test helper; the Command
+  census holds the opt-in update check, the stty/reset/tput terminal
+  repair ladder, and the build.rs metadata probes; zero encoded
+  payloads and zero embedded blobs beyond inventoried brand assets,
+  GPG keys, and fuzz seeds; the unsafe-census gate pins 61 unsafe
+  lines across 17 files with the render core compiler-forbidden; all
+  121 lockfile crates are recognized ecosystem names.
+- The project's own enforcement gates were re-run live at this head
+  and pass: scope-census (never-be contract holds), unsafe-census,
+  emoji-audit, comment-style, and check-permissions (after the
+  fresh-clone umask normalization the night-business-1 entry
+  describes). docs/SECURITY_AUDIT.md and the README Security section
+  now point at the trust audit so the standing references stay
+  current.
+
 ### fix: night-business-1 - the public crypto receive addresses retire to the root: Ko-fi plus email contact is the whole policy
 
 - README.md and COMMERCIAL_LICENSE.md carried three crypto receive

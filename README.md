@@ -733,7 +733,7 @@ PRs and issues are welcome. Please run `cargo fmt` and `cargo clippy` before sub
 
 ## Security
 
-cosmostrix runs raw-mode on the user's TTY and owns terminal state while it renders — security is part of the product, not an afterthought. Report vulnerabilities privately via [SECURITY.md](SECURITY.md) (GitHub private vulnerability reporting or direct owner contact); the running-as-root analysis and the terminal-ownership threat model live in [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md).
+cosmostrix runs raw-mode on the user's TTY and owns terminal state while it renders — security is part of the product, not an afterthought. Report vulnerabilities privately via [SECURITY.md](SECURITY.md) (GitHub private vulnerability reporting or direct owner contact); the running-as-root analysis and the terminal-ownership threat model live in [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md). The internal trust audit answers the malware, spyware, and ransomware question by capability class with re-runnable evidence: [docs/audits/NIGHT_INTERNAL_AUDIT_1_AUDIT_2026-12-01.md](docs/audits/NIGHT_INTERNAL_AUDIT_1_AUDIT_2026-12-01.md).
 
 ## Documentation
 
