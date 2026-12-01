@@ -72,7 +72,7 @@ Runtime:  config key > CLI lock > scene defaults > built-in defaults
 | `src/interactive/event_loop.rs` | `startup_cfg = cfg.clone()` immutable locked layer; `cli_has_any_override` via `CliExplicit::any()`. |
 | `src/cli/app.rs` | `CliExplicit::any()` — the ambient startup deferral was an inline OR-chain of 15 of the 21 flags; six flags (`--bold`, `--shading-mode`, `--color-bg`, `--colors-custom`, `--scene-custom`, `-mfs`) did not defer ambient. Struct doc updated to the contract. |
 | `src/cli/cli_explicit.rs`, `src/cli/build_cloud_cfg.rs` | Stale "CLI > config.toml > scene priority" comments updated to the locked-fallback contract. |
-| `src/config/live_config/tests_cli_fallback.rs` (new) | 11 per-key fallback tests (fps/bold/color+palette/scene-custom/message/msg-mode/msg-fill-style/color-tune/charset/dragons+async/startup-effective layer). |
+| `test/config/live_config/tests_cli_fallback.rs` (new) | 11 per-key fallback tests (fps/bold/color+palette/scene-custom/message/msg-mode/msg-fill-style/color-tune/charset/dragons+async/startup-effective layer). |
 | `tests.rs` / `tests_cli_priority.rs` / `tests_rejection_msg.rs` / `tests_msg_fill_style.rs` | 14 old-contract guard tests rewritten to the new key-present-wins semantics. |
 
 Behavior changes vs pre-v51.1 (all in the owner's intended direction):

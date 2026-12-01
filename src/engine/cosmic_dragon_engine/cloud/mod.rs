@@ -85,7 +85,9 @@ pub(crate) use type_rain::vortex;
 // alias reaches one level deeper than the family-level aliases above.
 // `#[allow(unused_imports)]` is needed because the bin target never
 // touches `cloud::flux_field::*` directly — it's only consumed by
-// `test/engine/.../tests_flux/physics.rs` via `crate::cloud::flux_field`.
+// `test/engine/cosmic_dragon_engine/cloud/tests/tests_flux/physics.rs`
+// via `crate::cloud::flux_field` (the same tree the `#[path]` attribute
+// below mounts).
 #[allow(unused_imports)]
 pub(crate) use type_rain::flux::flux_field;
 

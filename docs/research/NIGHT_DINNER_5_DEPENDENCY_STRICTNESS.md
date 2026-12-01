@@ -186,7 +186,7 @@ and clippy verified), with one graph consequence: crossterm 0.29
 still pins the 0.3 line via signal-hook-mio, so 0.3.18 stays in the
 graph transitively and deny.toml gains a documented skip (the
 windows-sys pattern). Functional parity was proven with the 8-check
-PTY signal harness `scripts/harness/signal_smoke.py` run against
+PTY signal harness `scripts/depth/signal_smoke.py` run against
 both binaries — full record:
 [NIGHT_DINNER_8_MAJOR_BUMP_BACKLOG.md](NIGHT_DINNER_8_MAJOR_BUMP_BACKLOG.md).
 

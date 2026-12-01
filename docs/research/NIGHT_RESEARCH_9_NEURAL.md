@@ -130,7 +130,7 @@ the drama).
   A/B across the jammed-PTY exit round (0a1df6a -> fbc73cd) kept
   every metric inside that noise band: no render-path regression
   (that round's changes live in the exit paths only, verified
-  functionally by scripts/termux_hang_harness.py: FAIL on the
+  functionally by scripts/depth/termux_hang_harness.py: FAIL on the
   pre-fix binary — jam + SIGTERM no-op — PASS 3/3 post-fix).
 - Local gates (this session, per the owner's light-verification
   mandate): cargo fmt --check clean; cargo clippy --all-targets

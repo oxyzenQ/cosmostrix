@@ -324,7 +324,7 @@ All edge fade tests pass with the new values:
 - Phosphor capping tests — unaffected (constants
   `PHOSPHOR_EDGE_ENERGY_CAP`, `PHOSPHOR_EDGE_ROW_TAPER` unchanged).
 
-The audit script `scripts/visual-mode-audit.py` regenerates the brightness
+The audit script `scripts/gates/visual-mode-audit.py` regenerates the brightness
 curves and compounded comparison table — re-run it if the constants are
 retuned again.
 
@@ -335,7 +335,7 @@ retuned again.
 If the owner requests another retune:
 
 1. **Always check compounded brightness**, not just the per-effect
-   value. Run `scripts/visual-mode-audit.py` to see the curve.
+   value. Run `scripts/gates/visual-mode-audit.py` to see the curve.
 2. **Target zones** (compounded):
    - Top extreme: 0.50-0.55 (subtle dim, visible)
    - Bottom extreme: 0.35-0.45 (cinematic dim, dissolving)
@@ -529,7 +529,7 @@ repeat the prior mistake of auditing only 2 effects.
   calls the extracted `crt_vignette_factor` for DRY).
 - `src/engine/cosmic_dragon_engine/cloud/tests/tests_edge_fade.rs` — adds 8 regression tests
   guarding the rain shadow floor + SSOT compounded brightness contract.
-- `scripts/visual-mode-audit.py` (in-repo) — the audit script
+- `scripts/gates/visual-mode-audit.py` (in-repo) — the audit script
   that generated the brightness curves in this doc.
 
 <!-- COSMOSTRIX-DISCLAIMER -->

@@ -112,7 +112,7 @@ startup and on reload:
   the benchmark JSON report (`--bold 0` + config `bold = 2` →
   `"bold":"Off"`, etc.). 34/34 pass.
 - Reload verification: 21 unit tests in
-  `src/config/live_config/tests_cli_priority.rs` drive
+  `test/config/live_config/tests_cli_priority.rs` drive
   `rebuild_cloud_config` / `build_cli_explicit` directly per gap.
 - Consequential consistency: the scene block's builtin color arm, the
   color block's palette-clearing arm, and the base-scene/field layers
@@ -123,12 +123,12 @@ startup and on reload:
 
 - 1967 tests green / 0 failed (was 1946 at baseline: +21 net new).
 - `cargo fmt --all --check` clean; `cargo clippy --all-targets
-  --all-features -D warnings` clean; `scripts/check-rs-loc.sh` and
-  `scripts/check-headers.sh` clean (the two files that hit the 800-LOC
+  --all-features -D warnings` clean; `scripts/gates/check-rs-loc.sh` and
+  `scripts/gates/check-headers.sh` clean (the two files that hit the 800-LOC
   cap were split: `tests_cli_priority.rs` extracted,
   `apply_scene_custom_to_cloud_config` moved to `overrides.rs`).
 - `scripts/custom_features_stresstest.sh`: 34/34 PASS (27 prior + 7
-  harmony). `scripts/cli_config_stresstest.sh`: 47/47 PASS.
+  harmony). `scripts/depth/cli_config_stresstest.sh`: 47/47 PASS.
 
 ## 5. A/B benchmark (10s, monolith 80x24, dry)
 

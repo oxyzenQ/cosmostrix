@@ -165,7 +165,7 @@ edits — and the three-way identity proof covers exactly that.
 - `cargo test --locked --release` — 2983 passed / 0 failed /
   2 ignored (baseline-identical).
 - PTY live-reload proof: covered by the existing
-  `scripts/harness/cli_config_stresstest.sh` 47/47 config-reload
+  `scripts/depth/cli_config_stresstest.sh` 47/47 config-reload
   suite in CI (the digest change is identity-proven, so the reload
   mechanism that compares digests is proof-covered by the parity
   above).

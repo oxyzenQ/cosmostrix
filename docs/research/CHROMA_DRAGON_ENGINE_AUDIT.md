@@ -777,7 +777,7 @@ After A14–A23 (HEAD `5992007`):
 - `cargo check --bins`: clean
 - `cargo test --bins`: **1453 passed, 0 failed** (35.64 s)
 - `cargo clippy --bins --no-deps`: **0 warnings** (the pre-existing `palette.rs:473` `doc_lazy_continuation` warning was fixed in `5992007`)
-- `scripts/check-rs-loc.sh`: all files at or below 1500 lines (`phosphor.rs` 828/1500 after shared-helper extraction, `droplet.rs` 1500/1500 unchanged, `cloud/mod.rs` 1000/1000 — exactly at the per-file cap)
+- `scripts/gates/check-rs-loc.sh`: all files at or below 1500 lines (`phosphor.rs` 828/1500 after shared-helper extraction, `droplet.rs` 1500/1500 unchanged, `cloud/mod.rs` 1000/1000 — exactly at the per-file cap)
 - `tests_scene::all_rust_files_under_loc_cap`: PASSED (cloud/mod.rs 1000/1000)
 
 ### 9.5 Categories correctly NOT migrated (re-confirmed)

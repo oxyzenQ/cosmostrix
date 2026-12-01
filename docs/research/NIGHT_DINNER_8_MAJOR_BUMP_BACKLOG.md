@@ -66,8 +66,8 @@ duplicated signal behavior at runtime.
 
 A compiler pass proves the code compiles; it does not prove the
 terminal still gets cleaned up on SIGTERM. New harness:
-`scripts/harness/signal_smoke.py` (spawn recipe from
-`scripts/harness/termux_hang_harness.py` — pty.fork so the slave IS
+`scripts/depth/signal_smoke.py` (spawn recipe from
+`scripts/depth/termux_hang_harness.py` — pty.fork so the slave IS
 the controlling terminal; the same recipe catches spawn mistakes that
 a Popen-based PTY hides).
 
@@ -226,7 +226,7 @@ down is empty — "nothing remainings" achieved.
 
 - `docs/DEPENDENCY_AUDIT.md` — per-dep tables (signal-hook and rand both DONE), state list, action plan
 - `docs/research/NIGHT_DINNER_5_DEPENDENCY_STRICTNESS.md` — the relax policy, the dragon boundary, the prior two relaxations
-- `scripts/harness/signal_smoke.py` — the standing signal regression harness
+- `scripts/depth/signal_smoke.py` — the standing signal regression harness
 - `deny.toml` — the documented skips (signal-hook 0.3.18, rand/rand_core 0.9.5) and their leave-conditions
 - `../bench-labs/night_dinner8/AB_REPORT.md` — the A/B records for both migrations
 

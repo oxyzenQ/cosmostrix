@@ -521,7 +521,7 @@ Add a test in `cloud/tests/` that:
 | `src/engine/cosmic_dragon_engine/cloud/mod.rs` | `BorderPulse` struct; `border_pulses` field; `message_top_line` / `message_left_col` / `message_right_col` cached fields; `find_top_edge_cell` helper; pulse decay + lerp in `draw_message` | ~70 |
 | `src/engine/cosmic_dragon_engine/cloud/rain.rs` | `prev_head_put_line` field on `Droplet`; touch detection in droplet advance loop | ~30 |
 | `src/engine/cosmic_dragon_engine/cloud/state.rs` | `Droplet::prev_head_put_line: Option<u16>` field | ~3 |
-| `src/engine/cosmic_dragon_engine/cloud/tests/tests_border_gradient.rs` | Touch event + decay test | ~40 |
+| `test/engine/cosmic_dragon_engine/cloud/tests/tests_border_gradient.rs` | Touch event + decay test | ~40 |
 | `src/engine/chroma_dragon_engine/tuning.rs` | `BORDER_TOUCH_PULSE_LIFETIME_MS`, `BORDER_TOUCH_PULSE_MAX` constants | ~5 |
 | `docs/research/RAIN_BORDER_TOUCH_GLOW_AUDIT.md` | This document | — |
 | **Total** | | **~148 LOC** |
@@ -634,7 +634,7 @@ stale code description; the implementation is already correct.
 
 - `src/engine/cosmic_dragon_engine/cloud/rain.rs`: `detect_border_touch`
   dedup-by-`msg_idx` + LTS docstring section.
-- `src/engine/cosmic_dragon_engine/cloud/tests/tests_border_gradient.rs`: 2
+- `test/engine/cosmic_dragon_engine/cloud/tests/tests_border_gradient.rs`: 2
   new regression tests + `make_cloud` import.
 - `docs/research/RAIN_BORDER_TOUCH_GLOW_AUDIT.md`: this section.
 

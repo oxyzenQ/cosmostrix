@@ -468,7 +468,14 @@ NEGATION_RE = re.compile(
     r"deleted|dropped\s+in|superseded|used\s+to\s+be|"
     r"legacy|old\s+flag|obsolete|originally|absorbed|converted|"
     r"previously|formerly|replaces|merged|corrected|"
-    r"used\s+to\s+\w|the\s+old",
+    r"used\s+to\s+\w|the\s+old|"
+    # night-depth-cleanup-Z-1: `retired` joins the sibling docs-audit
+    # gate's HIST_RE vocabulary (it has always carried it). The project's
+    # standard removal word — INNOVATIONS "Retired by verdict", the
+    # engine lock-protocol retirement, the retired `--sig` spelling —
+    # was invisible to this gate and false-flagged the argv_expand
+    # contract comments that document the retirement itself.
+    r"retired",
     re.IGNORECASE,
 )
 

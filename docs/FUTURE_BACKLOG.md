@@ -15,7 +15,30 @@
 > NIGHT-hunt-5 (2026-09-20, this pass), NIGHT-boost-6 (2026-09-24,
 > post-reorg flat-path citation sweep + NIGHT-perf-1 HUD.md drift),
 > night-depth-cleanup-2 (2026-11-20, the end-to-end living-corpus
+> depth pass), night-depth-cleanup-Z-1 (2026-12-01, the Z-1 total
 > depth pass — outcome below).
+>
+> **night-depth-cleanup-Z-1 outcome** (2026-12-01) — the same directive
+> at the new head, source code = truth. The mechanical floor was at
+> peak again (docs-audit: 74 live-corpus files, zero defects across
+> broken refs / stale paths / stale counts; stale-hunt: 0 stale file
+> paths). The depth hunt fixed what the gates parse but the corpus
+> had drifted: 23 moved-artifact citations repointed at the
+> post-reorg homes across 12 dated research + bench-lab records —
+> the `scripts/harness/` → `scripts/depth/` rename, the flat gate
+> scripts → `scripts/gates/`, the NIGHT-hunter-1 test-tree migration
+> (`src/**/tests_*.rs` → `test/**`), and the border-touch audit's
+> `src/` vs `test/` misdirection; plus the ellipsis shorthand in
+> `cloud/mod.rs`'s flux_field comment expanded to the real
+> `#[path]`-mounted path. One real gate defect fixed: stale-hunt's
+> NEGATION_RE lacked `retired`, the project's standard removal word
+> its sibling docs-audit gate has always carried, so the two
+> intentional `--sig` retirement-contract mentions in
+> `src/cli/argv_expand.rs` false-flagged. The removed one-off smoke
+> harnesses still cited by dated records are registered once in
+> section 2; the dated records' pre-restructure flat-layout
+> citations stay verbatim (point-in-time snapshots,
+> disclaimer-covered).
 >
 > **night-depth-cleanup-2 outcome** (2026-11-20) — the owner's
 > directive was an end-to-end total master depth cleaning of all docs
@@ -136,6 +159,7 @@ removal/retirement/move/example framing on the line, in the preceding
 | `src/cosmic_dragon_incubator/README.md` | pre-restructure flat paths (`src/cloud/`, `src/frame.rs`, `src/runtime.rs`, the `cosmic_dragon_egg_io_uring` experiment) | "at that time" history section |
 | `src/RULES.md` | `src/A/B_tests.rs` → `test/A/B_tests.rs`, `src/my_group/submodule_a.rs` | illustrative mirror-mapping / re-export-pattern examples |
 | `CHANGELOG.md` (Unreleased) | removed scripts + paths inside cleanup entries | the entries document the removals themselves |
+| dated research + bench-lab records (NIGHT_RESEARCH_*, NIGHT_LTS_*, NIGHT_HUNTER_20, NIGHT_DEPTHTEST_3, NIGHT_DINNER_9/11, NIGHT_DRAGON_MAINTENANCE_0, bench-labs AB_REPORTs) | removed one-off smoke/audit harnesses (`genesis_smoke.py`, `quasar_smoke.py`, `neural_smoke.py`, `hud_long_scene_e2e.py`, `hud_order_e2e.py`, `ansi_screen.py`, `endurance_probe.py`, `depthtest3_config_e2e.py`, `generate-release-notes.sh`, `check-release-notes-shapes.sh`, `sha2-ab-check`) | removed in the NIGHT-cleanup-1 dead-script sweep (2026-09-20, 27 harnesses); the dated records' mentions stay point-in-time (registered night-depth-cleanup-Z-1) |
 
 ## 3. Stale count claims (historical — leave as-is)
 

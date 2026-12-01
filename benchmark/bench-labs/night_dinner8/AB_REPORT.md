@@ -65,7 +65,7 @@ in every prior A/B of this project).
 The structural argument settles it: the bench loop never enters
 signal-hook, so the two binaries share the same steady-state frame
 path byte for byte — 2983/2983 tests plus the 8-check PTY signal
-harness (`scripts/harness/signal_smoke.py`) carry the functional
+harness (`scripts/depth/signal_smoke.py`) carry the functional
 side of the proof (behavior identical to the 0.3.18 baseline on
 every exit path), and this bench carries the performance side:
 nothing moved beyond noise.

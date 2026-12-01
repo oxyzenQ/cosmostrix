@@ -171,7 +171,7 @@ first):
 | ---- | ------ |
 | `src/central_control_rains/density_throttle.rs` | NEW — band constants + `compute_spawn_scale` (banded, ceiling, NaN-safe) |
 | `src/central_control_rains/mod.rs` | re-export; old floor constants removed; tests module wired |
-| `src/central_control_rains/tests.rs` | NEW — 14 curve tests (bands, ceiling, cheap scenes, aggressive, NaN) |
+| `test/central_control_rains/tests.rs` | NEW — 14 curve tests (bands, ceiling, cheap scenes, aggressive, NaN) |
 | `src/central_control_power_dragon/mod.rs` | `PERF_PRESSURE_SPAWN_FACTOR`(+AGGR) removed; pipeline doc updated |
 | `src/engine/cosmic_dragon_engine/cloud/rain_at.rs` | passes `droplet_density` as the throttle ceiling |
 | `src/interactive/hud/metrics.rs` | `dsty:` uses the banded curve with the density ceiling |
@@ -181,9 +181,9 @@ first):
 | `src/interactive/event_loop_config_rebuild.rs` | overlay rule wired into the rebuild |
 | `src/interactive/event_loop_ambient.rs` | nuke honesty + `revert_ambient_owned_scene` + `startup_cfg` param |
 | `src/interactive/event_loop.rs` | passes `startup_cfg` to the ambient poll |
-| `src/interactive/hud/tests_dragon_indicators.rs` | dsty tests rewritten for the bands (+4 new) |
-| `src/interactive/hud/tests_chroma_metrics.rs` | dsty expectation 0.91 -> 0.80 (low band) |
-| `src/interactive/tests_v51_2_power_dragon_gate.rs` | NEW — 4 gate tests (feed 0.0, prs consistency, stale aggressive) |
+| `test/interactive/hud/tests_dragon_indicators.rs` | dsty tests rewritten for the bands (+4 new) |
+| `test/interactive/hud/tests_chroma_metrics.rs` | dsty expectation 0.91 -> 0.80 (low band) |
+| `test/interactive/tests_v51_2_power_dragon_gate.rs` | NEW — 4 gate tests (feed 0.0, prs consistency, stale aggressive) |
 | `src/interactive/hud/mod.rs` | test-only `test_metric_line` accessor |
 
 Full binary suite: **2045 passed, 0 failed** (2015 at v51.1 + 30 net).
