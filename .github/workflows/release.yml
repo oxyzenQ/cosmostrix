@@ -916,7 +916,12 @@ jobs:
     name: Cosmic Dragon - Build (freebsd native)
     runs-on: ubuntu-24.04
     needs: ci_gate
-    timeout-minutes: 5
+    # night-cyber-blade-6: the same 10-minute budget the ci.yml
+    # freebsd lane carries. The former 5-minute cap was under the
+    # VM's real variance: run #143 passed at 4m25s, run #144 was
+    # killed at 5m03s (a timeout kill renders as job/run
+    # "cancelled") and signing + publish silently skipped behind it.
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
