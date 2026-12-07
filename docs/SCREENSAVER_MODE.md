@@ -70,7 +70,7 @@ Both live in the key-event branch of the event loop:
 ## 4. Why the flag still exists (LTS rationale)
 
 Removing the flag would break every script, alias, config.toml, and
-downstream packaging (AUR unit files, dotfiles) that passes
+downstream packaging (system-package unit files, dotfiles) that passes
 `--screensaver`. Keeping it costs one `bool` field and one branch. The
 LTS-correct decision is: keep the flag, document its true (near-no-op)
 behavior, and keep the help text honest — which is what this audit does.

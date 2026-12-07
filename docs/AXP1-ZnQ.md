@@ -157,7 +157,7 @@ server for a resolver call:
 
 The remaining lanes adopt incrementally - a lane adopts by swapping
 its hardcoded address for a resolver call, no new machinery needed,
-that is the point of the pool (the crates.io, AUR and GitHub-API
+that is the point of the pool (the crates.io and GitHub-API
 surfaces are cataloged already; their single-host families have no
 real alternates today, so a swap would add narration without adding
 failover - they wire when a real alternate verifies). The

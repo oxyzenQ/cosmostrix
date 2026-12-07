@@ -300,20 +300,20 @@ if command -v yamllint >/dev/null 2>&1; then
 	# (line-length max 200 included). The old relaxed-only inline
 	# config hid a 216-char line in crates-io.yml for three pushes.
 	GITHUB_YAML=$(find .github -name '*.yml' -o -name '*.yaml' 2>/dev/null)
-	OTHER_YAML=$(find aur .cargo -name '*.yml' -o -name '*.yaml' 2>/dev/null)
+	OTHER_YAML=$(find .cargo -name '*.yml' -o -name '*.yaml' 2>/dev/null)
 	YAML_OK=0
 	if [ -n "$GITHUB_YAML" ]; then
 		# shellcheck disable=SC2086 # word splitting is intentional for file list
 		yamllint -c .yamllint ${GITHUB_YAML} 2>&1 || YAML_OK=1
 	fi
 	if [ -n "$OTHER_YAML" ]; then
-		# aur/.cargo are not linted by CI; keep the relaxed inline
-		# config for them.
+		# .cargo is not linted by CI; keep the relaxed inline
+		# config for it.
 		# shellcheck disable=SC2086 # word splitting is intentional for file list
 		yamllint -d "{extends: default, rules: {line-length: disable, document-start: disable, truthy: disable}}" ${OTHER_YAML} 2>&1 || YAML_OK=1
 	fi
 	if [ "$YAML_OK" -eq 0 ]; then
-		info "yamllint: all YAML files pass (.github under repo config, aur/.cargo relaxed)"
+		info "yamllint: all YAML files pass (.github under repo config, .cargo relaxed)"
 		PASS=$((PASS + 1))
 	else
 		fail "yamllint: errors found in YAML files"

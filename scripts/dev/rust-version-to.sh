@@ -34,7 +34,6 @@
 # Workflows skipped (per check-rust-version-sync.sh policy):
 #   - miri.yml      (uses nightly, not the pinned stable version)
 #   - docs-ci.yml   (no Rust toolchain)
-#   - aur.yml       (uses pre-built binaries, no Rust install)
 #
 # USAGE:
 #   ./scripts/dev/rust-version-to.sh <X.Y.Z>           Bump to X.Y.Z (e.g. 1.99.0)
@@ -66,9 +65,9 @@ readonly CARGO_TOML="${REPO_ROOT}/Cargo.toml"
 readonly PGO_CARGO_TOML="${REPO_ROOT}/pgo-runner/Cargo.toml"
 readonly SYNC_CHECK="${REPO_ROOT}/scripts/gates/check-rust-version-sync.sh"
 
-# Workflows that pin RUST_VERSION (skips miri.yml, docs-ci.yml, aur.yml
+# Workflows that pin RUST_VERSION (skips miri.yml, docs-ci.yml
 # — see check-rust-version-sync.sh for rationale).
-readonly WORKFLOW_SKIP_SET=("miri.yml" "docs-ci.yml" "aur.yml")
+readonly WORKFLOW_SKIP_SET=("miri.yml" "docs-ci.yml")
 
 # Doc paths that may contain Rust version references — audited only.
 # The docs/ tree plus the two narrative root files (README.md and

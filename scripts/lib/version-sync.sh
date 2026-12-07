@@ -16,8 +16,8 @@
 
 # ── Version sync (verification only) ───────────────────────────────────
 # Version bumping is owned by ./scripts/dev/version-to.sh — see its --help for
-# the full list of files it touches (Cargo.toml, Cargo.lock, PKGBUILD,
-# .SRCINFO, README.md, every ride-along crate manifest and lock
+# the full list of files it touches (Cargo.toml, Cargo.lock,
+# README.md, every ride-along crate manifest and lock
 # discovered under the repo root (cosmostrix-fuzz, pgo-runner, and
 # any future crate - scripts/lib/ridealong.sh), the CHANGELOG.md
 # release ledger, docs/workflow/ABOUT_CI.md). build.sh only exposes

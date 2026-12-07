@@ -10,7 +10,7 @@
 # compile it — the 2026-09-13 `test/**` incident, commit 5553174,
 # is the failure class), while the runner minutes it saved never
 # covered that silent-skip risk. The publish channels stay the
-# deliberate exception: crates-io.yml, release.yml, and aur.yml
+# deliberate exception: crates-io.yml and release.yml
 # keep their tag/dispatch gates so a registry or release publish
 # can never ride a blind trigger. Full posture: docs/workflow/ABOUT_CI.md.
 
@@ -71,8 +71,8 @@ jobs:
         run: cargo audit
 
   # ── Fail-fast version sync guard ───────────────────────────────────────
-  # Verifies that all active version refs (Cargo.toml, Cargo.lock, PKGBUILD,
-  # .SRCINFO, README install tag) agree with the [package] version in
+  # Verifies that all active version refs (Cargo.toml, Cargo.lock,
+  # README install tag) agree with the [package] version in
   # Cargo.toml — the single source of truth. Runs BEFORE any Rust builds
   # so a desync fails the pipeline in ~10s instead of waiting for a full
   # test job. Needs only bash + the repo files; no Rust toolchain, no cache.

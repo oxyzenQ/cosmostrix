@@ -59,9 +59,9 @@ use super::configfile::{ParsedConfig, default_config_file_path, parse_config_tex
 ///
 /// Search order when no explicit path is given:
 /// 1. `$XDG_CONFIG_HOME/cosmostrix/config.toml` (or `~/.config/cosmostrix/config.toml`)
-/// 2. `/etc/cosmostrix/config.toml` (system-wide default, installed by AUR/package manager)
+/// 2. `/etc/cosmostrix/config.toml` (system-wide default, installed by the system package)
 ///
-/// This means AUR users get a working default config out of the box —
+/// This means system-package users get a working default config out of the box —
 /// the package installs `/etc/cosmostrix/config.toml`, and cosmostrix
 /// reads it automatically if no user-level config exists.
 ///

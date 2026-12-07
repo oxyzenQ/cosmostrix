@@ -100,7 +100,10 @@
 > - `.github/workflows/aur.yml` — the `repository_dispatch` trigger
 >     comment described a "backward compat, keep until" state that no
 >     longer matched reality; it now describes the live mechanism
->     (release.yml posts the event after a release publishes).
+>     (release.yml posts the event after a release publishes). The
+>     workflow itself was removed on 2026-12-07 when the AUR lane
+>     retired (night-cyber-blade-5) — this bullet stays as the dated
+>     record of the earlier comment refresh.
 > - `scripts/gates/docs-audit.py` — truth notes refreshed (2952 `#[test]`
 >   fns = 2418 in `test/` + 534 in `src/`), the corpus rules encoded
 >   (see section 1), and sections 1-3 gained negation/history context

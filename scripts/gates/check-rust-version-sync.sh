@@ -76,8 +76,6 @@ for wf in .github/workflows/*.yml; do
 	[ "$(basename "$wf")" = "miri.yml" ] && continue
 	# Skip docs-ci.yml (no Rust toolchain)
 	[ "$(basename "$wf")" = "docs-ci.yml" ] && continue
-	# Skip aur.yml (uses pre-built binaries, no Rust install)
-	[ "$(basename "$wf")" = "aur.yml" ] && continue
 
 	if grep -q 'RUST_VERSION:' "$wf"; then
 		WF_VERSION=$(grep 'RUST_VERSION:' "$wf" | head -1 | sed 's/.*RUST_VERSION: *"\(.*\)".*/\1/')

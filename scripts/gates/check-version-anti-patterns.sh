@@ -15,8 +15,6 @@
 #
 # Anti-pattern blocked:
 #   - contains("version = \"X.Y.Z\"")  (Cargo.toml version tautology)
-#   - contains("pkgver=X.Y.Z")          (PKGBUILD version check)
-#   - contains("pkgver = X.Y.Z")        (.SRCINFO version check)
 #   - contains(r#"TAG="vX.Y.Z""#)       (README install tag)
 #   - "Engine (v[0-9])" / "Engine(v[0-9])"  (stale hardcoded engine version
 #     in user-facing strings — must use env!("CARGO_PKG_VERSION") instead)

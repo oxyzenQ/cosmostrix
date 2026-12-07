@@ -16,7 +16,6 @@ CI and release pipeline reference. Workflow files live under `.github/workflows/
 | `loom.yml` | every push + manual dispatch (night-fly-1: no schedule) | Exhaustive interleaving model of the two-flag shutdown handshake under `--cfg loom` (NIGHT-depth-hardening-3) |
 | `maintenance.yml` | weekly cron (Sun 03:00 UTC / 10:00 WIB) + manual dispatch | `cargo update` in every committed workspace (root, `fuzz/`, `pgo-runner/` — night-zen-1) + audit + commit if validation passes. The commit job checks out with the `MAINTENANCE_PAT` secret (fine-grained contents-write PAT — the ruleset admits the owner identity; the zylaxion night-simple-2 contract, since a plain `GITHUB_TOKEN` push is declined GH013 by `main-quality-oxyzenQ`, maintenance runs #65/#66/#67) and a preflight fails fast when the secret is missing, expired, or push-denied |
 | `gitbot-audit.yml` | every push/PR (unfiltered) + manual dispatch (night-fly-1: no schedule) | `cargo audit` + `cargo deny` (observation-only) |
-| `aur.yml` | `repository_dispatch` [aur-sync] + manual dispatch | Update AUR `cosmostrix-bin` package |
 | `crates-io.yml` | tag push `v*` (stable + pre-release, same CI gate) | Publish the crate to crates.io (`cargo publish --locked`, idempotent) |
 | `miri.yml` | every push (unfiltered) + manual dispatch (night-fly-1: no schedule) | Undefined behavior detection |
 | `fuzz.yml` | every push (unfiltered) + manual dispatch (night-fly-1: no schedule) | `cargo fuzz` regression net on the terminal-safety sink (`escape_ctrl`, the CWE-150 gate): 60s per push, accumulating corpus cache + committed seed anchors (night-dragon-maintenance-5) |
@@ -88,8 +87,6 @@ release publish can never ride a blind trigger:
 - `crates-io.yml` — tag push `v*` only (a crates.io publish is
   irreversible).
 - `release.yml` — tag push `v*` only.
-- `aur.yml` — `repository_dispatch` (fired by release.yml after a
-  successful GitHub Release) + manual dispatch only.
 
 The scheduled lanes are maintenance-class only (night-fly-1, the
 owner's push-triggered law: every test fires on the commit, no
@@ -190,7 +187,7 @@ Zero hardcoded dependency versions in `.github/*`. The rule is
   `gate-keepers.sh` yamllint check ran with `line-length: disable`,
   so it could never see what CI enforces. Gate check 2 now lints
   `.github/**` under the repo `.yamllint` config (exact CI parity)
-  and keeps the relaxed inline config only for `aur/`/`.cargo` (not
+  and keeps the relaxed inline config only for `.cargo` (not
   CI-linted). The dedicated workflow-ci.yml was removed in
   NIGHT-enhanced-hunt-C because `cosmic-dragon-guard.yml` running
   `gate-keepers.sh` now covers actionlint + yamllint + TOML syntax
@@ -317,7 +314,7 @@ after the version makes the tag a pre-release — no channel enumeration,
 any suffix is legal.
 
 - `vX.Y.Z-<suffix>` (e.g. `vX.Y.Z-beta.1`, `vX.Y.Z-example.1`) -> GitHub **prerelease** + crates.io publish
-- `vX.Y.Z` -> GitHub **normal release** (eligible for Latest) + crates.io publish; AUR sync
+- `vX.Y.Z` -> GitHub **normal release** (eligible for Latest) + crates.io publish
 
 ### Commit + tag pushed together (NIGHT-improve-1)
 
@@ -361,10 +358,7 @@ class:
    crates.io idempotency probe (crates-io.yml — a flaky 5xx there
    reads "not published", falls through to `cargo publish`, and dies
    as a duplicate-version error: an infra flake perfectly disguised as
-   a code failure). The AUR repository_dispatch POST (release.yml)
-   rides the same contract; a re-attempt is safe because aur.yml's
-   per-tag concurrency group plus the idempotent AUR push make a
-   duplicate dispatch a no-op sync of the same state. Without
+   a code failure). Without
    `--retry-all-errors`, curl's `--retry` refuses exit-22 re-attempts
    (the class `--fail` produces from a 5xx); without `-f`, a 5xx error
    page lands in the file and dies later inside tar/shfmt with a
@@ -386,7 +380,7 @@ class:
    the re-run too, burns the budget, and blocks exactly as before;
    unfetchable logs block (never auto-retry what cannot be seen).
 4. **User-facing downloads carry the same contract**: the README
-   install snippet and the AUR PKGBUILD's `curl_flags` (which gains
+   install snippet's `curl_flags` (which gains
    `--retry-all-errors`) — a transient GitHub-side 5xx must not fail
    a user's install either.
 5. **The api.github.com resolve rides the run's token**
@@ -464,8 +458,6 @@ The script updates:
 
 - `Cargo.toml` (package version)
 - `Cargo.lock` (root package version only)
-- `aur/cosmostrix-bin/PKGBUILD` (`pkgver=`, `_tag=`)
-- `aur/cosmostrix-bin/.SRCINFO` (regenerated from PKGBUILD)
 - `README.md` (the `TAG="vX.Y.Z"` install snippet)
 - every ride-along crate manifest under the repo root (night-cafe-mclaren-1: each `[package]` manifest other than the primary `Cargo.toml` - `pgo-runner`, `cosmostrix-fuzz`, and any crate added tomorrow, wherever it lives - follows the root's version instead of shipping a drifting label; discovery is dynamic via `scripts/lib/ridealong.sh`, so a new `Cargo.toml` is adopted by the next bump and caught by `version-sync` with no script edit; there is no birth-version courtesy - a stale 0.0.0/0.1.0 label beside a v100 binary fails the check)
 - each ride-along crate's `Cargo.lock` (the name-anchored crate entry, manifest value only; a crate that has never been locked has no entry to move and warns instead)
@@ -494,7 +486,7 @@ Verify the current version without changes:
 
 ## CI fail-fast guard
 
-CI runs `./scripts/build.sh version-sync` as a dedicated job **before** any Rust build, so a version desync fails the pipeline in seconds. `scripts/gates/check-version-anti-patterns.sh` blocks re-introduction of hardcoded version assertions in `src/`. The compile-time guard in `test/docs_tests/metadata.rs` asserts `Cargo.toml`, `PKGBUILD`, `.SRCINFO`, and the README install tag all agree with `env!("CARGO_PKG_VERSION")`.
+CI runs `./scripts/build.sh version-sync` as a dedicated job **before** any Rust build, so a version desync fails the pipeline in seconds. `scripts/gates/check-version-anti-patterns.sh` blocks re-introduction of hardcoded version assertions in `src/`. The compile-time guard in `test/docs_tests/metadata.rs` asserts `Cargo.toml` and the README install tag agree with `env!("CARGO_PKG_VERSION")`.
 
 ## Supermassive (runtime E2E, night-improve-7)
 

@@ -375,13 +375,6 @@ tar -xzf "cosmostrix-${TAG}-${PLATFORM}.tar.gz"
 ./cosmostrix --doctor
 ```
 
-### AUR (Arch Linux)
-
-```bash
-paru -S cosmostrix-bin
-# or: yay -S cosmostrix-bin
-```
-
 ### Android (Termux)
 
 cosmostrix runs on Android via [Termux](https://termux.dev). Install the Termux app, then:
@@ -798,7 +791,7 @@ Create a release by pushing a `v*` tag — `git push origin main vX.Y.Z` (commit
 
 ### Version bump + build
 
-Bump the version across every active file (Cargo.toml, Cargo.lock, AUR PKGBUILD, .SRCINFO, README install tag, docs/workflow/ABOUT_CI.md), then build:
+Bump the version across every active file (Cargo.toml, Cargo.lock, README install tag, docs/workflow/ABOUT_CI.md), then build:
 
 ```bash
 ./scripts/dev/version-to.sh vX.Y.Z      # bump to vX.Y.Z across all active files
@@ -806,7 +799,7 @@ Bump the version across every active file (Cargo.toml, Cargo.lock, AUR PKGBUILD,
 ./scripts/build.sh version-sync         # verify all version refs agree (no build)
 ```
 
-`Cargo.toml` `[package] version` is the single source of truth. Every other active version reference is derived from it — either at compile time via `env!("CARGO_PKG_VERSION")` in source, or by `./scripts/dev/version-to.sh` for files that need a literal version string (PKGBUILD, README install example). CI runs `version-sync` as a fail-fast guard before any Rust builds, so a desync breaks the pipeline in seconds rather than after a full test job. The `scripts/gates/check-version-anti-patterns.sh` guard blocks re-introduction of hardcoded version assertions in `src/`.
+`Cargo.toml` `[package] version` is the single source of truth. Every other active version reference is derived from it — either at compile time via `env!("CARGO_PKG_VERSION")` in source, or by `./scripts/dev/version-to.sh` for files that need a literal version string (README install example). CI runs `version-sync` as a fail-fast guard before any Rust builds, so a desync breaks the pipeline in seconds rather than after a full test job. The `scripts/gates/check-version-anti-patterns.sh` guard blocks re-introduction of hardcoded version assertions in `src/`.
 
 ## API Stability
 

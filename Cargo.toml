@@ -93,7 +93,6 @@ exclude = [
     # keeps the headroom the package-size cap gate enforces.
     "IP-EVIDENCE/*",
     "scripts/*",
-    "aur/*",
     ".github/*",
     ".git/*",
     # Repo-local build/lint configuration is dead weight downstream:

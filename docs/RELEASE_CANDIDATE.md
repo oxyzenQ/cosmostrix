@@ -65,16 +65,12 @@ Then press `i` and verify: a top-left overlay appears showing the full HUD row s
 
 Note: `i` is lowercase-only (uppercase `I` is a no-op — see `docs/HUD.md` and `docs/RULES.md`).
 
-## AUR Metadata Check
-
-Verify `aur/cosmostrix-bin/PKGBUILD` and `aur/cosmostrix-bin/.SRCINFO` have matching `pkgver`, `pkgdesc`, and repository URL. Run `./scripts/dev/version-to.sh --check <version>` to automate this.
-
 ## README / CHANGELOG Guard + Benchmark Interpretation
 
 - README must link to CHANGELOG.md and must not contain release notes sections or old version-history headings.
 - README must stay scannable (no hard line cap — three-engine narrative, full CLI reference, scenes, configuration, multi-platform install, GPG verification, benchmarking).
 - CHANGELOG is the dedicated release history document.
-- Canonical tagline must be aligned across Cargo.toml, README.md, clap about, runtime identity, and AUR pkgdesc.
+- Canonical tagline must be aligned across Cargo.toml, README.md, clap about, and runtime identity.
 
 Benchmark FPS is synthetic uncapped throughput measured in a headless simulation. The actual runtime target is the configured FPS (dynamic default: 60 on standard terminals, 144 on high-refresh terminals; override with `--fps`). Do not chase raw FPS; frame-time stability and p99 latency matter more. See [benchmark/HIST_BENCH.md](../benchmark/HIST_BENCH.md) for detailed metric definitions.
 
@@ -95,7 +91,6 @@ For the last command, verify the rain renders with visibly boosted saturation + 
 
 - Use `git revert` to undo a release commit if issues are found post-push.
 - GitHub Releases can be deleted if no users have downloaded the asset.
-- AUR package can be reset by bumping `pkgrel` and publishing a fix.
 - Do not force-push to `main`; use revert or fix-forward.
 - The release workflow (`release.yml`) requires `contents: write` for the `publish_release` job. The `GITHUB_TOKEN` is passed explicitly to `softprops/action-gh-release` via `env`. If it fails with HTTP 401, verify repository/org settings have not restricted the default `GITHUB_TOKEN` permissions.
 

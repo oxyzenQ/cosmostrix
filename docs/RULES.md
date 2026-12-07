@@ -146,11 +146,10 @@ in v80.0.0-beta.2.
 
 Tests must verify **behavior**, never **identity**. A tautological assertion (a constant matching itself) provides zero information and breaks the suite on every unrelated change.
 
-**Forbidden** (tautological version assertions — Cargo.toml/PKGBUILD/README always contain their own version):
+**Forbidden** (tautological version assertions — Cargo.toml/README always contain their own version):
 
 ```rust
 assert!(include_str!("../Cargo.toml").contains("version = \"5.0.1\""));
-assert!(include_str!("../aur/cosmostrix-bin/PKGBUILD").contains("pkgver=5.0.1"));
 assert!(include_str!("../README.md").contains(r#"TAG="v5.0.1""#));
 ```
 
@@ -159,7 +158,6 @@ assert!(include_str!("../README.md").contains(r#"TAG="v5.0.1""#));
 ```rust
 const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 assert!(include_str!("../Cargo.toml").contains(&format!("version = \"{}\"", CURRENT_VERSION)));
-assert!(include_str!("../aur/cosmostrix-bin/PKGBUILD").contains(&format!("pkgver={}", CURRENT_VERSION)));
 ```
 
 **Forbidden**: test-on-test meta-pattern — tests must not assert that *other test files* contain a particular literal string (e.g. `assert!(p14.contains("3.1.0"))`). Every version bump would force manual edits across multiple test files just to satisfy one meta-test.

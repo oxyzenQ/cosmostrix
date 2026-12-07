@@ -190,7 +190,7 @@ jobs:
           # hyphen after the version makes the tag a pre-release - no
           # channel enumeration, any suffix is legal (owner law, zejtron
           # release.yml lineage). The publish job classifies with the
-          # same rule; AUR rejects every suffixed tag.
+          # same rule.
           if ! [[ "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]]; then
             echo "::error::Invalid release tag: ${TAG}"
             echo "Expected format: vX.Y.Z (stable) or vX.Y.Z-<suffix> (pre-release)"
@@ -506,7 +506,9 @@ jobs:
 
           # Flat archive layout: files at archive root
           # Archive contains: /cosmostrix, /LICENSE, /README.md
-          # PKGBUILD depends on this invariant — do NOT add nesting.
+          # The layout is a release contract (the reproducible crosscheck
+          # and every downstream consumer extract from the archive root)
+          # — do NOT add nesting.
           OUTDIR="dist/stage"
           mkdir -p "$OUTDIR"
           cp -f "target/${TARGET}/${PROFILE}/cosmostrix" "$OUTDIR/"
@@ -687,7 +689,7 @@ jobs:
           fi
           echo "packaged tarball: ${TARBALL}"
           mkdir -p extracted
-          # The archive layout is flat by law (PKGBUILD invariant):
+          # The archive layout is flat by law (the crosscheck contract):
           # /cosmostrix at the archive root.
           tar -xzf "${TARBALL}" -C extracted cosmostrix
           REBUILT="target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/cosmostrix"
@@ -1277,44 +1279,6 @@ jobs:
             exit 1
           fi
           echo "Release ${TAG} published atomically after the full asset upload."
-
-      # ------------------------------------------------------------------
-      # Trigger AUR synchronization after successful release
-      # ------------------------------------------------------------------
-      # Uses repository_dispatch (not workflow_dispatch) because the
-      # default GITHUB_TOKEN has permission to create repository_dispatch
-      # events but NOT workflow_dispatch events (403 "Resource not
-      # accessible by integration"). aur.yml listens for this event type.
-      #
-      # Only triggers for STABLE releases (not pre-release/alpha/rc/beta).
-      # AUR only accepts stable packages — pre-release versions use _tag
-      # which the AUR helpers may not resolve correctly, and users expect
-      # the AUR package to track the latest stable release only.
-      # ------------------------------------------------------------------
-      - name: Trigger AUR sync
-        if: steps.gh_release.outputs.id != '' && steps.ver.outputs.prerelease != 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          TAG="${{ steps.ver.outputs.tag }}"
-          echo "Triggering AUR sync for ${TAG} via repository_dispatch"
-          # NIGHT-dinner-1: the dispatch POST rides the curl retry
-          # contract. Safe to re-attempt: a duplicate dispatch queues a
-          # second aur-sync run for the same tag, and aur.yml's
-          # per-tag concurrency group plus the idempotent AUR push
-          # make the second run a no-op sync of the same state.
-          HTTP_CODE=$(curl -s --retry 6 --retry-all-errors --retry-delay 10 --retry-max-time 300 --connect-timeout 15 -o /tmp/aur_trigger_response.txt -w "%{http_code}" -X POST \
-            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-            -H "Accept: application/vnd.github+json" \
-            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/dispatches" \
-            -d "{\"event_type\":\"aur-sync\",\"client_payload\":{\"tag\":\"${TAG}\"}}")
-          echo "HTTP response: ${HTTP_CODE}"
-          cat /tmp/aur_trigger_response.txt 2>/dev/null || true
-          if [[ "${HTTP_CODE}" != "204" ]]; then
-            echo "::error::AUR sync trigger failed with HTTP ${HTTP_CODE}"
-            exit 1
-          fi
-          echo "AUR sync triggered successfully"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

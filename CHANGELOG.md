@@ -74,6 +74,43 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### feat: night-cyber-blade-5 - the AUR support retires end to end
+
+- Owner decision: the AUR packaging lane carries a maintenance burden
+  with no remaining gains investment, so the support is removed with
+  zero residual. `aur/cosmostrix-bin/` (PKGBUILD + .SRCINFO) and
+  `.github/workflows/aur.yml` are deleted from the tree, and
+  release.yml no longer posts the `aur-sync` repository_dispatch
+  after a GitHub Release publishes.
+- The version pipeline sheds the AUR surfaces with it:
+  `version-to.sh` drops the PKGBUILD/pkgver/.SRCINFO sync and
+  verification steps (Cargo.toml, Cargo.lock, the README install tag,
+  the ride-along crates, and the release ledger remain the full
+  surface), `rust-version-to.sh` and `check-rust-version-sync.sh`
+  drop the aur.yml skip entries, `gate-keepers.sh` yamllint lints
+  only `.cargo` under the relaxed inline config, and Cargo.toml's
+  publish exclude list loses the `aur/*` line.
+- The live docs stop describing a lane that no longer exists: the
+  README AUR install section, the ABOUT_CI workflow row and publish-
+  channel exception, the SUPPLY_CHAIN AUR verification section and
+  permissions list, the RELEASE_GUARD Gate 11, the RELEASE_CANDIDATE
+  metadata check and rollback bullet, the RULES PKGBUILD assertion
+  examples, the MAINTENANCE dormant-channel list, and the AXP1-ZnQ
+  resolver-pool note. `test/docs_tests/metadata.rs` drops the two
+  PKGBUILD/.SRCINFO include_str tests (the tautology-guard and
+  install-tag guards stay), and the config search-order doc comment
+  names the system package instead of the retired channel.
+- Dated records keep their history per the frozen-record law: era
+  archives, dated audits and research notes, HIST_BENCH, and the
+  INNOVATIONS entry that names the archive layout the PKGBUILD
+  depended on are not rewritten. The FUTURE_BACKLOG change-note
+  gains the retirement framing so the stale-path scan reads it as
+  intentional history.
+- Owner-side follow-up outside this repository: the
+  `cosmostrix-bin` package page on aur.archlinux.org must be deleted
+  (or orphaned) by the owner account - no repo-side change can
+  remove a published AUR package.
+
 ### feat: night-cyber-blade-4 - the realtime resource contract test pins the runtime resource envelope
 
 - The new lane (`.github/workflows/resource-contract.yml`, push +

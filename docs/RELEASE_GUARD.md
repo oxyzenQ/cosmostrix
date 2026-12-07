@@ -24,8 +24,8 @@ Verify the version is correct across all metadata files:
 ./scripts/dev/version-to.sh --check <VERSION>
 ```
 
-This validates `Cargo.toml`, `Cargo.lock`, `PKGBUILD`, and `.SRCINFO`
-all agree on the target version. The CHANGELOG release ledger is
+This validates `Cargo.toml` and `Cargo.lock`
+agree on the target version. The CHANGELOG release ledger is
 verified positionally too: the release line must sit inside
 `## Released` - a line stranded below `## Unreleased` fails the
 check (the shape gate `scripts/gates/check-release-ledger.sh` owns
@@ -179,11 +179,6 @@ git push origin vX.Y.Z
 Create the GitHub release only after the tag workflow passes and CI
 artifacts are available.  The release workflow (`.github/workflows/release.yml`)
 handles this automatically when triggered by the tag.
-
-### Gate 11 — AUR publish
-
-Publish to AUR only after release assets and checksums exist on GitHub.
-Verify the binary checksum matches before updating the AUR package.
 
 ## Honesty Rules
 

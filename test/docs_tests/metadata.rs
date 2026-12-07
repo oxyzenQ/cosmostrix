@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Version, tagline, casing, AUR, and changelog metadata guards.
+//! Version, tagline, casing, and changelog metadata guards.
 
 // ── Phase 10.6: description/tagline consistency guard tests ────────────
 
@@ -129,80 +129,13 @@ fn readme_uses_current_release_tag_in_install_example() {
 }
 
 #[test]
-fn aur_pkgbuild_pkgver_matches_release() {
-    let pkgbuild = include_str!("../../aur/cosmostrix-bin/PKGBUILD");
-    if CURRENT_VERSION.contains('-') {
-        // night-cafe-5: pre-release versions never sync to the AUR —
-        // aur.yml rejects any hyphenated tag (AUR only accepts stable
-        // packages) and pacman forbids hyphens in pkgver (the hyphen is
-        // the pkgver-pkgrel separator). The PKGBUILD keeps the last
-        // stable pkgver — assert legality, not equality with the
-        // pre-release.
-        let ver = pkgbuild
-            .lines()
-            .find(|l| l.starts_with("pkgver="))
-            .expect("PKGBUILD must carry a pkgver= line")
-            .trim_start_matches("pkgver=");
-        assert!(
-            !ver.is_empty() && !ver.contains('-'),
-            "PKGBUILD pkgver must stay a hyphen-free pacman version on a pre-release (got {ver})"
-        );
-        return;
-    }
-    let expected = format!("pkgver={}", CURRENT_VERSION);
-    assert!(
-        pkgbuild.contains(&expected),
-        "PKGBUILD must have {} (must match Cargo.toml package version)",
-        expected
-    );
-}
-
-#[test]
-fn aur_srcinfo_pkgver_matches_release() {
-    let srcinfo = include_str!("../../aur/cosmostrix-bin/.SRCINFO");
-    if CURRENT_VERSION.contains('-') {
-        // night-cafe-5: same pre-release law as the PKGBUILD test — the
-        // .SRCINFO keeps the last stable pkgver (hyphen-free); equality
-        // with the pre-release Cargo version is not expected.
-        let ver = srcinfo
-            .lines()
-            .find(|l| l.trim_start().starts_with("pkgver = "))
-            .expect(".SRCINFO must carry a pkgver = line")
-            .trim_start()
-            .trim_start_matches("pkgver = ")
-            .trim();
-        assert!(
-            !ver.is_empty() && !ver.contains('-'),
-            ".SRCINFO pkgver must stay a hyphen-free pacman version on a pre-release (got {ver})"
-        );
-        return;
-    }
-    let expected = format!("pkgver = {}", CURRENT_VERSION);
-    assert!(
-        srcinfo.contains(&expected),
-        ".SRCINFO must have {} (must match Cargo.toml package version)",
-        expected
-    );
-}
-
-#[test]
 fn no_active_metadata_still_uses_v400() {
-    // Active metadata (Cargo.toml, PKGBUILD, .SRCINFO, README install tag)
+    // Active metadata (Cargo.toml, README install tag)
     // must not reference 4.0.0. Historical CHANGELOG references are allowed.
     let cargo = include_str!("../../Cargo.toml");
-    let pkgbuild = include_str!("../../aur/cosmostrix-bin/PKGBUILD");
-    let srcinfo = include_str!("../../aur/cosmostrix-bin/.SRCINFO");
 
     assert!(
         !cargo.contains(r#"version = "4.0.0""#),
         "Cargo.toml must not have version = \"4.0.0\""
-    );
-    assert!(
-        !pkgbuild.contains("pkgver=4.0.0"),
-        "PKGBUILD must not have pkgver=4.0.0"
-    );
-    assert!(
-        !srcinfo.contains("pkgver = 4.0.0"),
-        "SRCINFO must not have pkgver = 4.0.0"
     );
 }

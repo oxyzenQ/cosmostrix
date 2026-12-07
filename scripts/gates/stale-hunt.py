@@ -454,7 +454,7 @@ def module_exists(path: str) -> bool:
 
 FLAG_RE = re.compile(r"--[a-z][a-z0-9\-]{2,}")
 PATH_RE = re.compile(
-    r"(?:src|docs|scripts|benchmark|pgo-runner|aur|\.github)/"
+    r"(?:src|docs|scripts|benchmark|pgo-runner|\.github)/"
     r"[A-Za-z0-9_\-./]+\.(?:rs|md|sh|py|toml|yml|yaml)"
 )
 CRATE_RE = re.compile(r"crate::[a-z_][a-z0-9_:]*")

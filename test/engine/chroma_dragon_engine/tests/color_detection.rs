@@ -21,9 +21,10 @@ static TEMP_FILE_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 /// Set COSMOSTRIX_TEST_CONFIG_DIR so is_safe_path allows the actual temp
 /// directory during tests. Uses `std::env::temp_dir()` instead of hardcoding
-/// `/tmp` because on some CI runners (macOS Arch packaging) temp_dir()
-/// returns `/var/cache/makepkg-build/tmp/` rather than `/tmp`, causing
-/// path validation to reject config files in the "wrong" temp location.
+/// `/tmp` because on some CI runners (Arch Linux packaging environments)
+/// temp_dir() returns `/var/cache/makepkg-build/tmp/` rather than `/tmp`,
+/// causing path validation to reject config files in the "wrong" temp
+/// location.
 fn ensure_test_config_dir_allowed() {
     // night-frontier-Z5c: the env mutation routes through the
     // crate-root test_support helper - this tree carries
