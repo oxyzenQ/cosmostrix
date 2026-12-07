@@ -252,12 +252,12 @@ done < <(
 	cd "${REPO_ROOT}" &&
 		git ls-files --cached --others --exclude-standard 2>/dev/null |
 		grep -E '\.md$' |
-			grep -Ev "${EXCLUDE_PATTERN}" |
-			grep -Ev '^CHANGELOG\.md$' |
-			grep -Ev '^docs/archive/' |
-			while IFS= read -r line; do
-				printf '%s\0' "${line}"
-			done
+		grep -Ev "${EXCLUDE_PATTERN}" |
+		grep -Ev '^CHANGELOG\.md$' |
+		grep -Ev '^docs/archive/' |
+		while IFS= read -r line; do
+			printf '%s\0' "${line}"
+		done
 )
 
 if ((DUPLICATES > 0)); then
