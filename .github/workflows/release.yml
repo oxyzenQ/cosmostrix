@@ -1158,10 +1158,21 @@ jobs:
             echo "prerelease=${PRE}"
           } >> "$GITHUB_OUTPUT"
 
+      # night-cyber-blade-6: the unfiltered download also pulled the
+      # signatures artifact into dist/signatures/ - and the pairing
+      # census demands every .asc sit next to its artifact, so the
+      # stray copies were orphans by construction and the first one
+      # find() walked failed the publish (run #143, v100.2.0-rc.1:
+      # "orphan signature (no artifact): ...freebsd-amd64.tar.gz.asc"
+      # - the signature job itself paired all 7 cleanly; the verify
+      # gate died on the duplicate). packages-* is the exact set the
+      # release upload consumes; the signatures arrive through the
+      # named sigs/ download below.
       - name: Download artifacts
         uses: actions/download-artifact@v8
         with:
           path: dist
+          pattern: packages-*
 
       # night-cyber-blade-1: the publish stage never touches signing
       # secrets. The signatures arrive from the isolated signing job
