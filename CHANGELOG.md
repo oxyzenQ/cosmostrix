@@ -74,6 +74,19 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### docs: night-cyber-blade-2 - the support channel moves from Ko-fi to Open Collective
+
+- The financial support policy consolidates on one door:
+  opencollective.com/oxyzenQ-systems. The README top badge and the
+  Support section badge now render the Open Collective shields mark
+  in the brand purple #A855F7 (the retired Ko-fi badge carried the
+  stale violet #7C3AED - the last non-brand purple on a public
+  surface), and the one-support-channel sentence, the trademark tip
+  paragraph, and the COMMERCIAL_LICENSE.md donation paragraph name
+  the new door.
+- Ko-fi references in the dated 2026-12-01 history notes stay as
+  history; nothing live points there anymore.
+
 ### feat: night-cyber-blade-1 - the release lane moves to the LTS SIGN-CI subkey behind a hardened three-stage signing gate
 
 - The maintainer trust anchors migrated to the new LTS key: the

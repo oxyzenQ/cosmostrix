@@ -932,9 +932,9 @@ enforces it with takedowns and legal action.
 See [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md) for the full
 unauthorized-use warning.
 
-Voluntary support through Ko-fi under [Support](#support) above is a tip for
-the open-source project — separate from commercial licensing; it grants no
-commercial rights.
+Voluntary support through Open Collective under [Support](#support) above
+is a tip for the open-source project — separate from commercial licensing;
+it grants no commercial rights.
 
 ## License
 
