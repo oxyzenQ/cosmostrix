@@ -267,9 +267,9 @@ validity period.
 Commercial licensing is separate from trademark licensing — using the
 cosmostrix name, logo, or branding in derivative products requires written
 permission under [TRADEMARK.md](TRADEMARK.md). Voluntary support through
-Ko-fi ([ko-fi.com/rezky](https://ko-fi.com/rezky)) is a tip for the
-open-source project; it is separate from commercial licensing and grants
-no commercial rights.
+Open Collective ([opencollective.com/oxyzenQ-systems](https://opencollective.com/oxyzenQ-systems))
+is a tip for the open-source project; it is separate from commercial
+licensing and grants no commercial rights.
 
 <!-- COSMOSTRIX-DISCLAIMER -->
 <!--

@@ -32,8 +32,8 @@
 </div>
 
 <p align="center">
-  <a href="https://ko-fi.com/rezky">
-    <img src="https://img.shields.io/badge/Ko--fi-support-7C3AED?style=flat-square&logo=kofi&logoColor=white&labelColor=111827" alt="Support on Ko-fi">
+  <a href="https://opencollective.com/oxyzenQ-systems">
+    <img src="https://img.shields.io/badge/Open%20Collective-support-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827" alt="Support on Open Collective">
   </a>
   <a href="https://youtu.be/hOt948rqEjI">
     <img src="https://img.shields.io/badge/YouTube-demo_video-FF0000?style=flat-square&logo=youtube&logoColor=white&labelColor=111827" alt="Watch the cosmostrix demo video on YouTube">
@@ -827,7 +827,7 @@ cosmostrix is an open-source project built and maintained independently by [rezk
 
 If this project helped you, or saved development time, you can support future maintenance here:
 
-[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/rezky)
+[![Support on Open Collective](https://img.shields.io/badge/Open%20Collective-support-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827)](https://opencollective.com/oxyzenQ-systems)
 
 ### Public notice — crypto receive addresses retired (2026-12-01)
 
@@ -842,7 +842,7 @@ path.
 
 The final Oxyzen public policy is simple and stays this way:
 
-- Ko-fi is the one financial support channel: [ko-fi.com/rezky](https://ko-fi.com/rezky).
+- Open Collective is the one financial support channel: [opencollective.com/oxyzenQ-systems](https://opencollective.com/oxyzenQ-systems).
 - Proton Mail ([oxyzenQ@proton.me](mailto:oxyzenQ@proton.me)) handles all business, licensing, and communication.
 - There is no public crypto donation address — crypto-settled donations or license purchases are arranged privately through the contact email.
 - Personal wallets remain fully separate from this project's infrastructure.
