@@ -29,7 +29,7 @@ import tempfile
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 with open(os.path.join(REPO, "assets/gpg/pinned-maintainer-fpr.txt")) as fh:
     PINNED_FPR = fh.read().strip()
-PINNED_KEY = os.path.join(REPO, "assets/gpg/maintainer-47A50AEF4B65AAC2.asc")
+PINNED_KEY = os.path.join(REPO, "assets/gpg/maintainer-9877FF11433117A3.asc")
 
 failures = []
 
@@ -186,7 +186,7 @@ def commit_signature_verdict(stamp, commit_sha):
 # P0: the pin is the estate master key.
 check(
     "pinned fpr is the estate master key",
-    PINNED_FPR == "F5324E0967F104D58CE025F347A50AEF4B65AAC2",
+    PINNED_FPR == "42A3798A67CAA831A6B3A9269877FF11433117A3",
     PINNED_FPR,
 )
 
@@ -274,7 +274,7 @@ check(
 # P2: the runtime policy passes the verified stamp and names key+commit.
 ok, detail = commit_signature_verdict(stamp, signed_short)
 check("policy passes the real verified stamp", ok, detail)
-check("verdict names the short fpr", "47A50AEF4B65AAC2" in detail, detail)
+check("verdict names the short fpr", "9877FF11433117A3" in detail, detail)
 check("verdict names the commit", signed_short in detail, detail)
 
 # P3: every fail-closed state of the policy, mirrored from the Rust
@@ -289,15 +289,15 @@ cases = [
     ),
     (
         "wrong-key fails",
-        "wrong-key:AAAA47A50AEF4B65AAC2",
+        "wrong-key:AAAA9877FF11433117A3",
         False,
         "NOT the pinned maintainer key",
     ),
     (
         "no-key with evidence fails",
-        "no-key:FFFF47A50AEF4B65AAC2",
+        "no-key:FFFF9877FF11433117A3",
         False,
-        "signed by FFFF47A50AEF4B65AAC2",
+        "signed by FFFF9877FF11433117A3",
     ),
     ("no-key bare fails", "no-key", False, "does not cover"),
     ("bad-signature fails", "bad-signature", False, "FAILED the cryptographic check"),

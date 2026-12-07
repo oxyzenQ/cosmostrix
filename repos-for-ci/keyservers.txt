@@ -21,7 +21,7 @@
 # truth, and the lookup response's Last-Modified dates the response,
 # not the key.
 # purpose: gpg signing key fetch (maintenance.yml key expiry check)
-# probe-path: pks/lookup?op=get&search=0xF5324E0967F104D58CE025F347A50AEF4B65AAC2
+# probe-path: pks/lookup?op=get&search=0x42A3798A67CAA831A6B3A9269877FF11433117A3
 # max-age-days: off
 https://keyserver.ubuntu.com
 https://keys.openpgp.org

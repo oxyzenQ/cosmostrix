@@ -74,6 +74,54 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### feat: night-cyber-blade-1 - the release lane moves to the LTS SIGN-CI subkey behind a hardened three-stage signing gate
+
+- The maintainer trust anchors migrated to the new LTS key: the
+  pinned primary fingerprint is now
+  `42A3798A67CAA831A6B3A9269877FF11433117A3` (ed25519, certify-only,
+  no expiry) and the armored public half under `assets/gpg/` was
+  re-exported, cross-verified against keyserver.ubuntu.com,
+  keys.openpgp.org, and the GitHub gpg_keys channel, and re-recorded
+  through the project's own BLAKE3 regenerator (the image digests
+  stayed byte-identical, proving the mirror). The retired
+  `F5324E0967F104D58CE025F347A50AEF4B65AAC2` pin lives on in the
+  docs as the legacy key for pre-migration artifacts only.
+- Release signing now uses the dedicated SIGN-CI subkey
+  `04A4E2E83F008DB5EDD3E3C8FE651912005874A7` (expires 2029-12-05),
+  selected explicitly by full fingerprint - never "whatever imports".
+  The old `GPG_PRIVATE_KEY` / `GPG_PASSPHRASE` secret names are
+  retired for `GPG_SUBKEY_SEC` / `GPG_SUBKEY_PW`, and the export's
+  keyring census refuses anything but exactly one usable signing
+  subkey: a locally stored primary secret (`+` on the sec record) is
+  a hard refusal, the verified `sec#` stub shape is the only primary
+  accepted.
+- The release workflow is now a three-stage trust boundary -
+  ci_gate / build lanes -> `sign_artifacts` -> `publish_release` -
+  with the signing secrets reachable only inside the protected
+  `release-signing` environment on a dedicated ephemeral job: the
+  build jobs never see them, the publish job never sees them. The
+  signing job validates the tag-to-source-commit binding, verifies
+  the build stage's mandatory sha512 sidecars (provenance gate),
+  signs every archive detached, verifies every signature against the
+  repo's pinned public key, and stages only the `.asc` files; the
+  publish job re-verified each pair with the public key alone before
+  anything reaches the release page. The old
+  skip-signing-when-secret-missing path that shipped checksums-only
+  releases silently is retired: signing is fail-closed now.
+- The signing grammar lives in one locally provable implementation,
+  `scripts/release/sign-release-artifacts.sh` (sign + verify modes,
+  isolated 0700 GNUPGHOMEs, cleanup trap, no passphrase export into
+  the step environment); the local proof harness ran 11/11 - happy
+  path, wrong-pin refusal, usable-primary refusal, missing-secret
+  refusal, tampered-artifact refusal, verify-mode missing-signature
+  and foreign-key refusals, and zero leftover keyring dirs.
+- Swept the stale key references: the D5 commit-signature lane
+  (`build/gpg.rs`, `src/diagnostics/sig_commit_sig.rs`,
+  `scripts/release/prove-d5-lane.py`), the maintenance.yml key
+  expiry lane, the keyserver probe catalog, the AUR PKGBUILD header,
+  `docs/VERIFY_RELEASE.md`, and the README release-verification
+  section all name the new key now.
+
 ### fix: night-ci-kernel-best-3 - the kernel-best rootfs container stops talking to the ubuntu round-robin CDN entirely
 
 - Attempt 4 (with the night-ci-kernel-best-2 host networking) failed

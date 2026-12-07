@@ -31,8 +31,8 @@
 //! between the verifier and the reporter.
 
 /// The maintainer's pinned primary key fingerprint (ed25519,
-/// `F5324E0967F104D58CE025F347A50AEF4B65AAC2`, long id
-/// `47A50AEF4B65AAC2` — the identity that signs the release
+/// `42A3798A67CAA831A6B3A9269877FF11433117A3`, long id
+/// `9877FF11433117A3` — the identity that signs the release
 /// archives and tags per docs/VERIFY_RELEASE.md). Single-sourced
 /// from `assets/gpg/pinned-maintainer-fpr.txt` (no trailing newline:
 /// the include is the value), itself inside the signed asset set
@@ -174,7 +174,7 @@ mod tests {
         // the keyserver import command, and this test must move
         // together — a drifted pin silently breaks the whole D5
         // chain.
-        assert_eq!(PINNED, "F5324E0967F104D58CE025F347A50AEF4B65AAC2");
+        assert_eq!(PINNED, "42A3798A67CAA831A6B3A9269877FF11433117A3");
     }
 
     #[test]
@@ -183,13 +183,13 @@ mod tests {
         // split must survive both stamp shapes and fail closed on the
         // bare form (the build's unstamped default).
         assert_eq!(
-            commit_signature_state("verified:AAAA47A50AEF4B65AAC2"),
+            commit_signature_state("verified:AAAA9877FF11433117A3"),
             "verified"
         );
         assert_eq!(commit_signature_state("unsigned"), "unsigned");
         assert_eq!(commit_signature_state("unstamped"), "unstamped");
         assert_eq!(
-            commit_signature_state("no-key:FFFF47A50AEF4B65AAC2"),
+            commit_signature_state("no-key:FFFF9877FF11433117A3"),
             "no-key"
         );
     }
@@ -200,7 +200,7 @@ mod tests {
         assert!(ok, "{detail}");
         assert!(detail.contains("089badd"), "names the commit: {detail}");
         assert!(
-            detail.contains("47A50AEF4B65AAC2"),
+            detail.contains("9877FF11433117A3"),
             "names the key: {detail}"
         );
         assert!(
@@ -217,25 +217,25 @@ mod tests {
         assert!(!ok, "a foreign signer must fail: {detail}");
         assert!(detail.contains("NOT the pinned maintainer key"), "{detail}");
         assert!(
-            detail.contains("47A50AEF4B65AAC2"),
+            detail.contains("9877FF11433117A3"),
             "names the pin: {detail}"
         );
     }
 
     #[test]
     fn wrong_key_stamp_fails_by_name() {
-        let (ok, detail) = commit_signature_verdict("wrong-key:AAAA47A50AEF4B65AAC2", "cafeba1");
+        let (ok, detail) = commit_signature_verdict("wrong-key:AAAA9877FF11433117A3", "cafeba1");
         assert!(!ok, "{detail}");
         assert!(detail.contains("NOT the pinned maintainer key"), "{detail}");
     }
 
     #[test]
     fn no_key_stamp_fails_naming_the_signer() {
-        let (ok, detail) = commit_signature_verdict("no-key:FFFF47A50AEF4B65AAC2", "cafeba1");
+        let (ok, detail) = commit_signature_verdict("no-key:FFFF9877FF11433117A3", "cafeba1");
         assert!(!ok, "{detail}");
         assert!(detail.contains("does not cover"), "{detail}");
         assert!(
-            detail.contains("signed by FFFF47A50AEF4B65AAC2"),
+            detail.contains("signed by FFFF9877FF11433117A3"),
             "{detail}"
         );
         let (ok, _) = commit_signature_verdict("no-key", "cafeba1");
@@ -285,7 +285,7 @@ mod tests {
 
     #[test]
     fn short_fpr_shapes_fingerprints_honestly() {
-        assert_eq!(short_fpr(PINNED), "47A50AEF4B65AAC2");
+        assert_eq!(short_fpr(PINNED), "9877FF11433117A3");
         assert_eq!(short_fpr("short"), "short");
         assert_eq!(short_fpr(""), "");
     }

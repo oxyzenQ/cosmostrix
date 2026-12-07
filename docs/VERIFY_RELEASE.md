@@ -15,15 +15,18 @@ Import the key from the Ubuntu keyserver (the estate's source of
 truth):
 
 ```bash
-gpg --keyserver keyserver.ubuntu.com --recv-keys F5324E0967F104D58CE025F347A50AEF4B65AAC2
+gpg --keyserver keyserver.ubuntu.com --recv-keys 42A3798A67CAA831A6B3A9269877FF11433117A3
 ```
 
-Note: `keys.openpgp.org` is a verifying keyserver and currently serves
-this key without user IDs (none of the key's identities are verified
-there), so `gpg` skips it on import and the keyring stays empty — do
-not use it as the import source until its UIDs are verified there.
+Note: `keys.openpgp.org` is a verifying keyserver and serves this key
+with a reduced identity set (only the `oxyzenQ@proton.me` UID is
+verified there), so import from `keyserver.ubuntu.com` (the estate's
+documented source of truth) or from the GitHub channel
+(`https://github.com/oxyzenQ.gpg`) to get the full identity set.
 
-**Key fingerprint**: `F532 4E09 67F1 04D5 8CE0  25F3 47A5 0AEF 4B65 AAC2`. **Key details**: Master key (ed25519) `F5324E0967F104D58CE025F347A50AEF4B65AAC2` — Certify + Sign, never expires. Signing subkeys (ed25519) rotate on the hygiene cycle described below; the active set as of 2026-09-20 (verified against the keyserver, the v100.0.2 release signatures, and the maintainer's signed git commits; re-verified against the keyserver on 2026-11-21): `3C9EB25BF0407781` (full fingerprint `3EE4A49C78630A16E176DB2B3C9EB25BF0407781` — this full form is what `gpg` prints in its `using EDDSA key` line; matching it back to this subkey confirms the signature chain, it is not a new master key) — release artifacts (expires 2028-08-23), `2B52187D2AB618A7591D45C9C7F8B07418899C4E` — release tags and maintainer git commits (expires 2031-08-23). The pre-rotation artifact subkey `56B96F3109F4B924` (it last signed the v50.0.0-rc.1 artifacts; superseded by `3C9EB25BF0407781` from v80.0.0-beta.1 onward; expires 2028-08-14) is still carried on the master key but signs nothing in the current pipeline. The keyserver always carries the current set — trust it over this list after a rotation. UIDs: `rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>` (the primary contact UID — all estate correspondence) and `Rezky Cahya Sahputra (cosmic dragon) <130107241+oxyzenQ@users.noreply.github.com>`.
+**Key fingerprint**: `42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3`. **Key details**: Master key (ed25519) `42A3798A67CAA831A6B3A9269877FF11433117A3` — Certify-only, does not expire (the LTS key from the night-cyber-blade-1 migration, live as of 2026-12-07, verified against the keyserver, the GitHub gpg_keys channel, and the maintainer keyring — the same fingerprint the repo pins byte-exact in `assets/gpg/pinned-maintainer-fpr.txt`). Signing subkeys (ed25519) rotate on the hygiene cycle described below; the active set: `FE651912005874A7` (full fingerprint `04A4E2E83F008DB5EDD3E3C8FE651912005874A7` — this full form is what `gpg` prints in its `using EDDSA key` line; matching it back to this subkey confirms the signature chain, it is not a new master key) — release artifacts, the only subkey the CI signing stage holds (expires 2029-12-05); `6CB3A1E31A796990` (full fingerprint `825D1B98FC8233A21FDF33266CB3A1E31A796990`) — release tags and maintainer git commits (expires 2028-12-01); `82250FCAB4F1A497` (full fingerprint `0051401CBEB3D3A64836969282250FCAB4F1A497`) — authentication only, signs nothing (expires 2029-12-01). The keyserver always carries the current set — trust it over this list after a rotation. UIDs: `rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>` and `rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>`.
+
+**Legacy key (retired 2026-12-07)**: releases signed before the LTS key migration were signed by the previous master `F5324E0967F104D58CE025F347A50AEF4B65AAC2`. Its signatures stay cryptographically valid forever; to verify an old archive, import that fingerprint from the same keyserver. The retired key signs nothing going forward and is not the key any new release carries.
 
 ### Signing key expiry policy
 
@@ -39,7 +42,7 @@ The signing subkeys have a **bounded expiry cycle** for security hygiene (the cu
 gpg --verify cosmostrix-vX.Y.Z-linux-amd64-v3-musl.tar.gz.asc
 ```
 
-Expected output: `gpg: Good signature from "rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>"` followed by `gpg:                 aka "Rezky Cahya Sahputra (cosmic dragon) <130107241+oxyzenQ@users.noreply.github.com>"` — either UID line identifies the same key. A `Good signature` line confirms authenticity. The `WARNING: This key is not certified with a trusted signature` notice is normal for first-time imports — verify the fingerprint matches `F532 4E09 67F1 04D5 8CE0 25F3 47A5 0AEF 4B65 AAC2`.
+Expected output: `gpg: Good signature from "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>"` followed by `gpg:                 aka "rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>"` — either UID line identifies the same key. A `Good signature` line confirms authenticity. The `WARNING: This key is not certified with a trusted signature` notice is normal for first-time imports — verify the fingerprint matches `42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3` and that the `using EDDSA key` line names the `04A4E2E83F008DB5EDD3E3C8FE651912005874A7` signing subkey.
 
 ## 1a. The `sig` commit-signature depth (night-netrunner-Z1)
 

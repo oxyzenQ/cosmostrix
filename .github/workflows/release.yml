@@ -8,8 +8,7 @@ name: "Cosmic Dragon Guard - Release"
     tags: ["v*"]
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 env:
   # Opt into Node.js 24 for GitHub Actions (Node 20 deprecated June 2026)
@@ -1017,11 +1016,99 @@ jobs:
           path: cosmostrix-*-freebsd-amd64.tar.gz*
           retention-days: 30
 
+  # night-cyber-blade-1 (the LTS signing migration, 2026-12-07): the
+  # release lane is now a three-stage trust-boundary pipeline -
+  # BUILD -> ISOLATED SIGNING -> PUBLISH - and this job is the middle
+  # stage. The build jobs above never see signing secrets; this job
+  # sees ONLY the SIGN-CI subkey export (GPG_SUBKEY_SEC) and its
+  # passphrase (GPG_SUBKEY_PW) inside the protected release-signing
+  # environment; the publish job below never sees either and
+  # re-verifies every signature with the pinned public key before a
+  # single asset reaches the release page. The old single-job shape
+  # (import + sign inline in the publish job, and the
+  # skip-signing-when-secret-missing exit 0 that shipped
+  # checksums-only releases silently) is retired: signing is
+  # fail-closed now. The Signing job's grammar lives in
+  # scripts/release/sign-release-artifacts.sh - one implementation,
+  # locally provable, no hand-copied gpg incantations.
+  sign_artifacts:
+    name: Cosmic Dragon - Isolated signing (SIGN-CI subkey)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [build_packages, build_android, build_freebsd, reproducible_crosscheck]
+    # The protected release environment (owner-configured required
+    # reviewers + tag-only deployment branch filter in repo settings).
+    # The two signing secrets live HERE, never at workflow level.
+    environment: release-signing
+    permissions:
+      contents: read
+    env:
+      # The SIGN-CI subkey, pinned by FULL fingerprint - the signing
+      # key is selected explicitly by it, never by "whatever imports"
+      # (the acceptance criterion: only FE651912005874A7 signs).
+      SIGNING_FPR: "04A4E2E83F008DB5EDD3E3C8FE651912005874A7"
+      # The repo's pinned public key half (from the tagged checkout -
+      # same bytes the D5 commit-signature lane imports, inside the
+      # signed asset set assets/signature.b3sum).
+      PUBLIC_KEY_FILE: assets/gpg/maintainer-9877FF11433117A3.asc
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Provenance binding: the tag the workflow runs on must name
+      # exactly the source commit it was pushed against. A moved or
+      # rewired tag is a rejected release, not a signed one.
+      - name: Validate tag-to-source-commit binding
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          [[ "${TAG}" == v* ]] || { echo "::error::release workflow runs on v* tags only, got: ${TAG}"; exit 1; }
+          TAGGED="$(git rev-parse "refs/tags/${TAG}^{commit}")"
+          [[ "${TAGGED}" == "${GITHUB_SHA}" ]] || {
+            echo "::error::tag ${TAG} names commit ${TAGGED}, workflow runs on ${GITHUB_SHA} - refusing to sign"
+            exit 1;
+          }
+          echo "tag ${TAG} -> commit ${TAGGED}: binding verified"
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+
+      - name: Import SIGN-CI subkey, sign, and verify (isolated)
+        env:
+          GPG_SUBKEY_SEC: ${{ secrets.GPG_SUBKEY_SEC }}
+          GPG_SUBKEY_PW: ${{ secrets.GPG_SUBKEY_PW }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Fail-closed secret census BEFORE the script runs: an
+          # absent export is a red pipeline, never a checksums-only
+          # release (the old skip path is retired).
+          if [ -z "${GPG_SUBKEY_SEC}" ]; then
+            echo "::error::GPG_SUBKEY_SEC is not configured - release cannot be signed"
+            exit 1
+          fi
+          mkdir -p staged
+          bash scripts/release/sign-release-artifacts.sh sign dist staged
+          echo "--- Staged signatures ---"
+          find staged -name '*.asc' -print | sort
+
+      - name: Upload signatures
+        uses: actions/upload-artifact@v7
+        with:
+          name: signatures
+          path: staged/*.asc
+          retention-days: 30
+
   publish_release:
     name: Cosmic Dragon - Publish GitHub Release
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    needs: [build_packages, build_android, build_freebsd, reproducible_crosscheck]
+    needs: [build_packages, build_android, build_freebsd, reproducible_crosscheck, sign_artifacts]
     permissions:
       contents: write
 
@@ -1074,93 +1161,49 @@ jobs:
         with:
           path: dist
 
-      - name: Import GPG signing key
-        env:
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ -z "${GPG_PRIVATE_KEY}" ]; then
-            echo "GPG_PRIVATE_KEY secret not configured — skipping GPG signing"
-            exit 0
-          fi
-          # Import the armored private key. --batch + --yes prevents
-          # interactive prompts. --pinentry-mode loopback allows
-          # passwordless import for keys without passphrase protection.
-          # If the key has a passphrase, pass it via --passphrase (stdin).
-          # Do NOT redirect stderr to /dev/null — we need to see import
-          # errors for debugging.
-          if [ -n "${GPG_PASSPHRASE}" ]; then
-            echo "${GPG_PASSPHRASE}" | gpg --import --batch --yes \
-              --pinentry-mode loopback \
-              --passphrase-fd 0 \
-              <(echo "${GPG_PRIVATE_KEY}")
-          else
-            echo "${GPG_PRIVATE_KEY}" | gpg --import --batch --yes \
-              --pinentry-mode loopback
-          fi
-          # Debug: show what was imported (key IDs only, no secrets)
-          gpg --list-secret-keys --with-colons || true
-          # Extract the key ID. Try ssb: (subkey, usage S) first, then
-          # sec: (master key, usage SC). The awk field $12 is the key
-          # capability flags — we check if it contains 'S' (signing).
-          KEY_ID="$(gpg --list-secret-keys --with-colons \
-            | awk -F: '/^(ssb|sec):/ && $12 ~ /S/ {print $5; exit}')"
-          if [ -z "${KEY_ID}" ]; then
-            # Fallback: some gpg versions use field $12 differently.
-            # Try matching by key usage in field 12 OR by the presence
-            # of the 'sec'/'ssb' record (any secret key can sign).
-            KEY_ID="$(gpg --list-secret-keys --with-colons \
-              | awk -F: '/^(ssb|sec):/ {print $5; exit}')"
-          fi
-          if [ -z "${KEY_ID}" ]; then
-            echo "::error::Failed to import GPG secret key (no signing-capable key found)"
-            echo "::error::gpg --list-secret-keys output:"
-            gpg --list-secret-keys 2>&1 || true
-            exit 1
-          fi
-          echo "GPG_KEY_ID=${KEY_ID}" >> "$GITHUB_ENV"
-          echo "GPG_PASSPHRASE=${GPG_PASSPHRASE}" >> "$GITHUB_ENV"
-          echo "Imported GPG signing key: ${KEY_ID}"
+      # night-cyber-blade-1: the publish stage never touches signing
+      # secrets. The signatures arrive from the isolated signing job
+      # as an artifact; this job pairs them with their archives,
+      # re-verifies every pair against the repo's pinned public key
+      # (imported from the tagged checkout, not fetched from a
+      # network channel), and refuses to publish on any gap. This is
+      # the acceptance criterion "publish fails if signature
+      # verification fails" - enforced here, the last gate before
+      # assets become immutable.
+      - name: Download signatures
+        uses: actions/download-artifact@v8
+        with:
+          name: signatures
+          path: sigs
 
-      - name: Sign artifacts (detached GPG signatures)
-        if: env.GPG_KEY_ID != ''
+      - name: Pair and verify signatures (public key only)
         env:
-          GPG_PASSPHRASE: ${{ env.GPG_PASSPHRASE }}
+          SIGNING_FPR: "04A4E2E83F008DB5EDD3E3C8FE651912005874A7"
+          PUBLIC_KEY_FILE: assets/gpg/maintainer-9877FF11433117A3.asc
         shell: bash
         run: |
           set -euo pipefail
-          cd dist
-          # Sign every .tar.gz and .zip artifact with a detached
-          # ASCII-armored signature. Skip files that already have an
-          # .asc sibling (idempotent re-runs).
-          # --passphrase is passed via --passphrase-fd to avoid leaking
-          # the passphrase in process listings. If GPG_PASSPHRASE is empty
-          # (no passphrase), --batch + --pinentry-mode loopback handles it.
-          find . -type f \( -name '*.tar.gz' -o -name '*.zip' \) ! -name '*.asc' -print0 \
-            | while IFS= read -r -d '' artifact; do
-                if [ -f "${artifact}.asc" ]; then
-                  echo "  (existing sig) ${artifact}.asc"
-                  continue
-                fi
-                echo "  signing ${artifact}"
-                if [ -n "${GPG_PASSPHRASE}" ]; then
-                  echo "${GPG_PASSPHRASE}" | gpg --batch --yes --detach-sign --armor \
-                      --local-user "${GPG_KEY_ID}" \
-                      --pinentry-mode loopback \
-                      --passphrase-fd 0 \
-                      --output "${artifact}.asc" "${artifact}"
-                else
-                  gpg --batch --yes --detach-sign --armor \
-                      --local-user "${GPG_KEY_ID}" \
-                      --pinentry-mode loopback \
-                      --output "${artifact}.asc" "${artifact}"
-                fi
-              done
-          echo "--- Signed artifacts ---"
-          find . -name '*.asc' -print | sort
-          echo "--- End signed artifacts ---"
+          # Flatten the artifact tree: the downloaded artifacts live
+          # under dist/<artifact-name>/..., so pair each staged
+          # signature with its archive by basename and place the
+          # .asc next to its artifact (the release upload globs pick
+          # them up from there).
+          shopt -s nullglob
+          SIG_COUNT=0
+          for sig in sigs/*.asc; do
+            BASE="$(basename "${sig}")"
+            MATCHES="$(find dist -type f -name "${BASE%.asc}" | wc -l)"
+            if [ "${MATCHES}" -ne 1 ]; then
+              echo "::error::signature ${BASE} matched ${MATCHES} artifacts - refusing to publish"
+              exit 1
+            fi
+            mv "${sig}" "$(find dist -type f -name "${BASE%.asc}")".asc
+            SIG_COUNT=$((SIG_COUNT + 1))
+          done
+          shopt -u nullglob
+          echo "paired ${SIG_COUNT} signatures with their artifacts"
+          # The verify lane: one shared grammar with the signing job.
+          bash scripts/release/sign-release-artifacts.sh verify dist
 
       # IMMUTABLE-RELEASE FIX (modeled on the sibling's release lane):
       # create the release as a DRAFT. GitHub's immutable-release feature
@@ -1175,7 +1218,7 @@ jobs:
       # instead of shipping an asset-less page.
       - name: Create Release (draft)
         id: gh_release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:

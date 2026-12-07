@@ -29,7 +29,7 @@ const PINNED_FPR: &str = include_str!("../assets/gpg/pinned-maintainer-fpr.txt")
 /// channel the pin exists to protect; the file is ordinary tracked
 /// source inside the signed asset set, so tampering with it is a
 /// visible diff AND a signature.b3sum failure).
-const PINNED_KEY: &str = "assets/gpg/maintainer-47A50AEF4B65AAC2.asc";
+const PINNED_KEY: &str = "assets/gpg/maintainer-9877FF11433117A3.asc";
 
 /// Stamp the `COSMOSTRIX_VCS_COMMIT_SIG` env the runtime D5 row reads.
 ///
@@ -166,9 +166,10 @@ fn make_temp_keyring(key_bytes: &[u8]) -> Option<PathBuf> {
 /// classify from gpg's status lines (the shapes recorded live in the
 /// zelynic night-solid-defense-2 probe, re-verified against this
 /// repo's HEAD 089badd — signed by the tag subkey
-/// C7F8B07418899C4E whose VALIDSIG carries the primary
+/// C7F8B07418899C4E whose VALIDSIG carried the pre-migration primary
 /// F5324E0967F104D58CE025F347A50AEF4B65AAC2 as the last 40-hex
-/// field):
+/// field; the pinned key moved to the LTS master in
+/// night-cyber-blade-1, the status-line shapes did not):
 ///
 ///   verified, exit 0:
 ///     [GNUPG:] GOODSIG <keyid> <name>
@@ -256,6 +257,6 @@ mod tests {
     /// a key rotation cannot land silently).
     #[test]
     fn pinned_fpr_is_the_estate_master_key() {
-        assert_eq!(PINNED_FPR, "F5324E0967F104D58CE025F347A50AEF4B65AAC2");
+        assert_eq!(PINNED_FPR, "42A3798A67CAA831A6B3A9269877FF11433117A3");
     }
 }

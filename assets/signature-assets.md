@@ -28,6 +28,21 @@ name before it can vouch for anything, so their bytes belong in the
 record. The digests match the zelynic sidecar byte-for-byte — the
 pin is estate-wide, one key, one identity.
 
+night-cyber-blade-1 (2026-12-07): the trust anchors moved to the
+maintainer's new LTS key. The pinned primary fingerprint is now
+`42A3798A67CAA831A6B3A9269877FF11433117A3` (long id
+`9877FF11433117A3`, ed25519, UIDs verified) and the armored export
+under `assets/gpg/` is its public half
+(`maintainer-9877FF11433117A3.asc`). Both bytes were fetched from
+the three estate channels (keyserver.ubuntu.com,
+keys.openpgp.org, github.com/oxyzenQ gpg_keys), cross-compared
+against the maintainer keyring's fingerprint and subkey set, and
+recorded here through the project's own regenerator. The retired
+anchors (`F5324E0967F104D58CE025F347A50AEF4B65AAC2`, the
+zelynic-shared pin) left the table; signatures made by that key
+before the migration stay verifiable against the keyserver copy of
+the old key, not against this file.
+
 night-art-master-1 (2026-11-30): the superseded logo plate
 (`cosmostrix-original-logo-2026-old.png`) retired from `assets/` into
 the provenance record under the asset-governance standard
@@ -76,8 +91,8 @@ b3sum $(find . \( -name '*.png' -o -name '*.webp' \) -o -path './gpg/*' | sort)
 | cosmostrix-4-scene.png | 184,815 | `65cd77593207b365f6c8f3fb00b70ffac77803918356b49f7873eec2fa6d93ed` |
 | cosmostrix-original-logo-2026.png | 1,288,029 | `dd99531e39307c0ea0766ab28651bb64bb7f1f9ecbc18bb8746cc38c4795e4ab` |
 | cosmostrix-video.webp | 9,217,878 | `554e86d755351c77d91c7e1d9a8fdd4c88760e174bc02b9bebd4eca24342751f` |
-| gpg/maintainer-47A50AEF4B65AAC2.asc | 4,918 | `639b5d94603e14fa9022cad8e26efff7711bdaedd92f08723ffa96c0b2d90d77` |
-| gpg/pinned-maintainer-fpr.txt | 40 | `dc6108d809afdbbb41756c37ef3ce3eec4b674ed1c8c225678c0103c1e4cfa3b` |
+| gpg/maintainer-9877FF11433117A3.asc | 2,331 | `10b4519955df90ef34d85efc3c74dae6c968baaf01eaa3c063697062b2e35bca` |
+| gpg/pinned-maintainer-fpr.txt | 40 | `82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f` |
 
 The animated webp (`cosmostrix-video.webp`, the README demo loop) is
 pinned on the same terms: it is as much a brand asset as the master

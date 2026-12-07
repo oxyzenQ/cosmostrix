@@ -70,8 +70,9 @@ env:
   # env value shadows the alias's --config build.rustflags, so that
   # step must re-add the alias's exact -C target-cpu token.
   RUSTFLAGS: "-D warnings"
-  # GPG signing key fingerprint (master key). Full 40-char fingerprint.
-  GPG_KEY_FINGERPRINT: "F5324E0967F104D58CE025F347A50AEF4B65AAC2"
+  # GPG signing key fingerprint (master key, the LTS key from the
+  # night-cyber-blade-1 migration). Full 40-char fingerprint.
+  GPG_KEY_FINGERPRINT: "42A3798A67CAA831A6B3A9269877FF11433117A3"
   # Warn this many days before the signing subkey expires.
   GPG_EXPIRY_WARN_DAYS: 30
   # Bot identity for the dependency-update commit. Centralized here

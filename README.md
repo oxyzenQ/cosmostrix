@@ -755,10 +755,10 @@ Rendering architecture, benchmarking, ambient intelligence, terminal compatibili
 Every release ships SHA-512 + BLAKE3-256 + SHAKE256 checksums and a detached GPG signature from the maintainer's key. The one-time key import, verbatim from [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md):
 
 ```bash
-gpg --keyserver keyserver.ubuntu.com --recv-keys F5324E0967F104D58CE025F347A50AEF4B65AAC2
+gpg --keyserver keyserver.ubuntu.com --recv-keys 42A3798A67CAA831A6B3A9269877FF11433117A3
 ```
 
-Fingerprint: `F532 4E09 67F1 04D5 8CE0  25F3 47A5 0AEF 4B65 AAC2`. The full walkthrough — the per-download `gpg --verify`, all three checksum one-liners, the subkey rotation policy, the mirror keyservers — lives in [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md), told once there.
+Fingerprint: `42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3`. The full walkthrough — the per-download `gpg --verify`, all three checksum one-liners, the subkey rotation policy, the mirror keyservers, and the retired-key note for pre-migration releases — lives in [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md), told once there.
 
 ## Test Results
 
