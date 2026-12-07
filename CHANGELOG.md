@@ -32,6 +32,8 @@ tripwire note in the pre-v13 archive).
 
 ## Released
 
+v100.2.0-rc.1
+
 v100.1.4
 
 v100.1.4-rc.1
