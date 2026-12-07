@@ -203,10 +203,15 @@ PINNED_LOCK_NAMES: frozenset[str] = frozenset(
 )
 
 # The pinned package-entry count (Cargo.lock [[package]] blocks -
-# 124 at the pin SHA, covering 121 unique names plus the three
+# 126 at the re-land SHA, covering 121 unique names plus the four
 # documented multi-version duplicates that deny.toml's skip table
-# carries: signal-hook 0.3/0.4, syn 1/2, windows-link).
-PINNED_PACKAGE_COUNT: int = 124
+# carries: signal-hook 0.3/0.4, syn 1/2, windows-sys 0.60/0.61,
+# windows-link 3 lines). Re-landed from 124 (night-cyber-blade-4
+# gate-hygiene pass, 2026-12-07): the windows-sys second line (the
+# deny.toml-documented 0.60.2/0.61.2 pair) and the windows-link third
+# line landed in an earlier lock refresh without a pin re-land; the
+# name set is unchanged (121) and every duplicate is deny.toml-documented.
+PINNED_PACKAGE_COUNT: int = 126
 
 
 def parse_lock(lock_path: Path) -> tuple[set[str], int]:
