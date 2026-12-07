@@ -74,6 +74,50 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### feat: night-cyber-blade-4 - the realtime resource contract test pins the runtime resource envelope
+
+- The new lane (`.github/workflows/resource-contract.yml`, push +
+  dispatch) builds the release shape once and then measures the
+  compiled binary end to end with `scripts/bench/resource_contract.py`:
+  cold start under a real pty (`--duration 6`), warmup
+  (`--duration 20`), and the sustained full-rate benchmark shape
+  (`--bench-duration 180s --bench-io`, the same dispatch the soak lane
+  rides), all sampled at 10 Hz from /proc (VmRSS, VmHWM, threads, fds,
+  major faults, context switches, wchar) with CPU accounting closed by
+  the children rusage delta at reap.
+- The contract verify turns any measured violation red: peak RSS
+  <= 8192 KiB, sustained RSS drift <= 512 KiB (the 3-minute leak
+  canary; the soak lane stays the slow-window authority), startup
+  first tty byte <= 2.0 s, interactive CPU <= 110% and full-rate
+  <= 125% of one core, threads <= 2, fd delta <= 2, major faults
+  <= 4 after warmup, emitted bytes > 0, and a total measurement
+  window <= 300 s (the owner's five-minute law for this lane).
+- Threshold derivation is measured, not aspirational: the calibration
+  run peaked at 6472 KiB (the owner's 5 MiB example does not hold
+  against the real binary and is deliberately not shipped as a
+  failing contract), the pty-fork children rusage ru_maxrss reads the
+  interpreter's fork-COW image (18.9 MiB) rather than the renderer,
+  so VmHWM - the kernel's monotone high-water counter - is the peak
+  metric, and the sustained plateau is flat (drift 0 KiB) on the
+  calibration shape.
+- Reports land in `logs/resource_contract_*` (.txt, .json, and a
+  per-phase 10 Hz samples csv), uploaded as the run artifact; the
+  sentinel rows mirror the supermassive MASS-RESULT shape
+  (CONTRACT-RESULT + CONTRACT-VERDICT, exit 1 on any FAIL). The
+  harness, the workflow table row, and the scripts inventory carry
+  the reference chain.
+
+### fix: night-cyber-blade-3 - the IP-EVIDENCE triple-hash manifests recalculate after the SPDX header pass
+
+- The license strength pass headed the five evidence prose files
+  (HUMAN-RECORD.md, DECISIONS.md, CONVERSION.md, README.md,
+  timeline.md) without recalculating the evidence manifests, so the
+  gate-keepers BLAKE3/SHA-512/SHAKE256 lanes read a mismatch and
+  blocked main (run 47757942472). All three lanes regenerated with
+  the one recipe (scripts/dev/generate-evidence-manifests.sh, the
+  in-repo pure-Python BLAKE3 mirror writer); the local gate reports
+  9/9 OK per lane with the frozen master intact.
+
 ### feat: night-cyber-blade-3 - every SPDX header carries the valid LicenseRef-Commercial expression
 
 - The license strength pass the header gate demanded:

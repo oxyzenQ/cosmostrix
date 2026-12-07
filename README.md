@@ -774,6 +774,7 @@ Every harness below is one command and traces to a real script or workflow in th
 | [Fuzz lane](https://github.com/oxyzenQ/cosmostrix/actions/workflows/fuzz.yml) | Escape-sequence emission stays safe under attack (escape_ctrl target, 60s per push) | `cargo fuzz run escape_ctrl --target x86_64-unknown-linux-gnu -- -max_total_time=60` |
 | [Supermassive torture](https://github.com/oxyzenQ/cosmostrix/actions/workflows/supermassive.yml) | The render contract holds under five hostile load shapes: resize-storm, input-flood, signal-storm, config-churn, restart-storm | `python3 scripts/supermassive/torture.py --binary target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/cosmostrix` |
 | [Kernel lanes](https://github.com/oxyzenQ/cosmostrix/actions/workflows/supermassive-kernel.yml) | The 2.6.27 kernel floor and the latest mainline, both live-proven in KVM micro-VMs | CI lane — `.github/workflows/supermassive-kernel.yml` |
+| [Realtime resource contract](https://github.com/oxyzenQ/cosmostrix/actions/workflows/resource-contract.yml) | The compiled binary's cold-start, warmup, and high-operational resource envelope measured at 10 Hz and verified against pinned thresholds (peak RSS, RSS drift, CPU share, threads, fds) | `python3 scripts/bench/resource_contract.py --binary target/release/cosmostrix` |
 | [Gate suite](CONTRIBUTING.md) | Headers, language, emoji, hype-word, version-sync, and script-inventory conventions | `./scripts/gate-keepers.sh` |
 
 ## Development

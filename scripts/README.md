@@ -28,7 +28,7 @@ header also carries the platform note: UNIX-only — Linux, macOS, BSD).
 | `supermassive/` | Runtime E2E truth harnesses on a real pty: transport smoke, byte-log assertions, the hostile torture battery, and the syscall/wakeup/emission floor ledgers | `pty_smoke.py`, `pty_assert.py`, `torture.py`, `syscall_floor.py`, `wakeup_budget.py`, `emission_floor.py` |
 | `sandbox/` | Local experiment payloads: the KVM micro-kernel init and the entropy-seed and payload probes | `microvm-init.sh`, `best-payload.sh`, `floor-payload.sh`, `entropy_seed.rs` |
 | `package/` | User-facing install and uninstall helpers | `install-on-my-machine.sh`, `uninstall.sh` |
-| `bench/` | Benchmark tooling: the benchmark runner and the terminal-size scaling sweep | `bench-runner.py`, `run_scaling_benchmarks.py` |
+| `bench/` | Benchmark tooling: the benchmark runner, the terminal-size scaling sweep, and the realtime resource contract (cold start, warmup, high operational measurement at 10 Hz with the pinned-threshold verify) | `bench-runner.py`, `run_scaling_benchmarks.py`, `resource_contract.py` |
 | `release/` | Release flow: release-build verification and the reproducible rebuild seat, the provenance word generator (the truth source for the masked signature constants), the D5-lane proof harness and the signed-set B3SUM regenerator; the release page itself is the GitHub default - `generate_release_notes` renders the native What's Changed list, no custom generator since night-simple-1 | `verify-release-build.sh`, `repro-build.sh`, `generate-provenance-words.py`, `prove-d5-lane.py`, `regenerate-signature-b3sum.py` |
 
 ## Entry points

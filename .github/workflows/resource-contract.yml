@@ -1,0 +1,96 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+
+# night-cyber-blade-4: the realtime resource contract test.
+#
+# The lane measures the compiled release binary end to end - cold
+# start under a real pty, warmup, sustained full-rate benchmark -
+# sampled at 10 Hz from /proc, and verifies every phase against pinned
+# thresholds; any FAIL row turns the run red. The measurement window
+# is capped at 300 s inside the harness: scripts/bench/resource_contract.py
+# owns the law (thresholds, phases, sentinel rows), this file only
+# schedules and budgets it, the same split the soak lane uses. The
+# threshold derivation is recorded in the harness header.
+#
+# Trigger law: push-triggered (unfiltered, the estate law) + manual
+# dispatch. Two jobs with an artifact relay (the one compile), each
+# inside the ten-minute CI ceiling; the contract leg's measurement
+# window stays under the five-minute law by the harness cap.
+
+name: "realtime resource contract test"
+
+'on':
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUST_BACKTRACE: 1
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build_contract_binary:
+    name: resource contract build (the one compile)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          save-if: false
+
+      - name: Build the release binary
+        # The strict-build law: warnings deny at the compiler, the
+        # same wrapper and flags the soak lane builds with.
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: bash scripts/ci/ci-strict-build.sh -- build --profile release --locked --jobs 4
+
+      - name: Upload the contract binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: resource-contract-binary-${{ github.run_number }}
+          path: target/release/cosmostrix
+          retention-days: 1
+
+  resource_contract:
+    name: realtime resource contract (cold start, warmup, high operational)
+    needs: build_contract_binary
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download the contract binary
+        uses: actions/download-artifact@v8
+        with:
+          name: resource-contract-binary-${{ github.run_number }}
+          path: target/release
+
+      - name: Restore the executable bit
+        run: chmod 755 target/release/cosmostrix
+
+      - name: Run the realtime resource contract
+        # The harness exits 1 on any FAIL row, 3 on harness failure -
+        # the step verdict IS the contract verdict.
+        run: python3 scripts/bench/resource_contract.py --binary target/release/cosmostrix
+
+      - name: Upload the contract reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: resource-contract-reports-${{ github.run_number }}
+          path: logs/resource_contract_*
+          retention-days: 30
