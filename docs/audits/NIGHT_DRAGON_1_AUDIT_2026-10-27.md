@@ -1,6 +1,6 @@
 <!--
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
 # NIGHT-dragon-1 audit — the master usage verdict: server, desktop, or hybrid at ultra-massive scale, documented from source

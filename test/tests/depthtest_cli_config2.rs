@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! NIGHT-depthtest-2 and hunt-30: depth regression suite for the CLI
 //! and config.toml chain (the depthtest-1 stresstest covers fuzzing;

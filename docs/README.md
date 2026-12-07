@@ -1,7 +1,7 @@
 # cosmostrix Documentation Index
 <!--
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
 Master index of all cosmostrix documentation. Use this as your map when returning to the project after a long break.

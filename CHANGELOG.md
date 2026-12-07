@@ -1,7 +1,7 @@
 # Changelog
 <!--
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
 cosmostrix uses [SemVer](https://semver.org/). Git tags use a leading `v` (e.g. `v50.0.0`).
@@ -73,6 +73,27 @@ v100.0.8
 The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
+
+### feat: night-cyber-blade-3 - every SPDX header carries the valid LicenseRef-Commercial expression
+
+- The license strength pass the header gate demanded:
+  `scripts/gates/check-headers.sh` pins
+  `EXPECTED_LICENSE="AGPL-3.0-only OR LicenseRef-Commercial"` while
+  170 tracked files still carried the bare-word
+  "AGPL-3.0-only OR Commercial" form in their headers - a shape the
+  SPDX spec does not define (the manifest already documented that
+  cargo-deny rejects it as an unknown term). All 962 SPDX-carrying
+  files now express "AGPL-3.0-only OR LicenseRef-Commercial", and the
+  gate reports 952 checked / 0 wrong.
+- The single human surface stays in the clean form by design
+  (night-ux-orion-2): the -V License line renders
+  "AGPL-3.0-only OR Commercial" from the diagnostics LICENSE_LINE
+  constant, and the Cargo.toml manifest comment now states the
+  machine/human split accurately instead of claiming the headers
+  render the clean form.
+- Dated history keeps its prose mentions: the era archives and the
+  changelog entries describing past releases were not rewritten -
+  only the machine-readable header regions moved.
 
 ### docs: night-cyber-blade-2 - the support channel moves from Ko-fi to Open Collective
 

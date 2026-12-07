@@ -1,6 +1,6 @@
 <!--
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
 # lts_final_r1r8 — S-night R1-R8 A/B evidence (2026-09-11)

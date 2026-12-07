@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # PLATFORM: UNIX-only (Linux, macOS, BSD). CI runs on Linux runners.
 #
 # COSMOSTRIX AXP1-ZnQ REFRESHER - the Sunday repos-for-ci catalog pass

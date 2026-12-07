@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! Dragon-style support helpers (NIGHT-hunter-10 split, mirrors the
 //! monolith family split): glyph pool picks, body brightness zoning,

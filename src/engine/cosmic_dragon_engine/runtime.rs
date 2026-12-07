@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! night-frontier-Z5c: this tree is compiler-forbidden unsafe —
 //! `#![forbid(unsafe_code)]` turns the no-unsafe-in-renderer law into a

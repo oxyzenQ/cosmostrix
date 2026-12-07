@@ -1,6 +1,6 @@
 <!--
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
 # NIGHT-dinner-8 — the major-bump backlog burn-down: signal-hook 0.4 lands compiler-proven, rand 0.10 gets the determinism treatment, and the dragon's heart stays untouched

@@ -1,7 +1,7 @@
 # Changelog — v50 Era
 <!--
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
 The v50 era: the v50.0.0 pre-release line (beta.6 down to alpha.1)

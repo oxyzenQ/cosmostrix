@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # PLATFORM: UNIX-only (Linux, macOS, BSD). Uses grep, sed, wc, awk and
 #   the cargo packaging machinery. Not for Windows cmd.exe / PowerShell
 #   - use Git Bash or WSL on Windows.

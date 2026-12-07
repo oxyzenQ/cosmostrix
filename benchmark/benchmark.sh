@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 #
 # PLATFORM: UNIX-only (Linux, macOS, BSD).
 #   Uses nproc, command -v, bash arrays. Will not run on Windows.
@@ -509,7 +509,7 @@ run_sweep() {
 		# (the 2026-11-28 sweep md trip).
 		echo "<!--"
 		echo "  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)"
-		echo "  SPDX-License-Identifier: AGPL-3.0-only OR Commercial"
+		echo "  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial"
 		echo "-->"
 		echo ""
 		echo "# cosmostrix Size Sweep"

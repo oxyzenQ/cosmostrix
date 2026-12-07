@@ -1,7 +1,7 @@
 # Changelog — v80 Era
 <!--
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
 The v80 era: the S-master hunts and crystal-dragon work that built the

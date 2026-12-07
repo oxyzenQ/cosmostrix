@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 [package]
 name = "cosmostrix"
@@ -13,10 +13,14 @@ description = "Professional-grade cinematic Matrix rain renderer for serious ter
 # Commercial tier for closed-source products (COMMERCIAL_LICENSE.md).
 # `LicenseRef-Commercial` is the SPDX-standard machine name for a
 # private license; the bare word "Commercial" is NOT a valid SPDX term
-# (proven: cargo-deny rejects the expression with "unknown term"). The
-# human-facing surfaces (-V, --docs, NOTICE, the SPDX headers) render
-# the clean form "AGPL-3.0-only OR Commercial" from the diagnostics
-# LICENSE_LINE constant.
+# (proven: cargo-deny rejects the expression with "unknown term").
+# night-cyber-blade-3 (the license strength pass, 2026-12-07): every
+# machine surface — this manifest field, cargo-deny's validation, and
+# all 962 SPDX source headers — now carries the valid
+# "AGPL-3.0-only OR LicenseRef-Commercial" expression. The single
+# human surface left in the clean form is the -V License line, which
+# the diagnostics LICENSE_LINE constant renders as
+# "AGPL-3.0-only OR Commercial".
 license = "AGPL-3.0-only OR LicenseRef-Commercial"
 repository = "https://github.com/oxyzenQ/cosmostrix"
 # night-improve-11: the docs.rs rustdoc tree is hosted and green -

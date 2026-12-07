@@ -1,7 +1,7 @@
 # cosmostrix Brand Guidelines
 <!--
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
 Visual identity and communication standards for the cosmostrix project. Ensures consistent branding across all touchpoints — GitHub repository, documentation, releases, community presence.

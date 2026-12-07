@@ -3,7 +3,7 @@
 # COSMOSTRIX SPDX HEADER CHECK
 #
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 #
 # ─────────────────────────────────────────────────────────────────────────────
 # PLATFORM: UNIX-only (Linux, macOS, BSD).
@@ -15,8 +15,8 @@
 # headers. Fails if any included file is missing the header or has the wrong
 # license identifier.
 #
-# Required: SPDX-License-Identifier: AGPL-3.0-only OR Commercial
-# Rejected: MIT (project is dual-licensed: AGPL-3.0-only OR Commercial)
+# Required: SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+# Rejected: MIT (project is dual-licensed: AGPL-3.0-only OR LicenseRef-Commercial)
 #
 # Included file types: *.rs, *.sh, *.py, *.toml, *.yml, *.yaml, *.md
 # Scope: git-tracked files only (untracked files are skipped)
@@ -40,7 +40,7 @@ CHECKED=0
 # — a file still declaring the bare AGPL-3.0-only rung fails here. The
 # malformed-expression check below adds the other half: the value must
 # END with the expression (no doubled rungs, no trailing content).
-EXPECTED_LICENSE="AGPL-3.0-only OR Commercial"
+EXPECTED_LICENSE="AGPL-3.0-only OR LicenseRef-Commercial"
 REJECTED_LICENSE="MIT"
 
 while IFS= read -r -d '' file; do
@@ -62,7 +62,7 @@ while IFS= read -r -d '' file; do
 
 	# Check for a MALFORMED expression (night-ux-orion-2 hardening):
 	# the substring law above cannot reject a duplicated tail —
-	# "AGPL-3.0-only OR Commercial OR Commercial" carries the full
+	# "AGPL-3.0-only OR LicenseRef-Commercial OR Commercial" carries the full
 	# expression yet is not a well-formed SPDX expression. The value
 	# must END with the Masterclass pair: any trailing content on the
 	# same line (a doubled OR rung, a stray suffix) fails here.
