@@ -16,7 +16,30 @@
 > post-reorg flat-path citation sweep + NIGHT-perf-1 HUD.md drift),
 > night-depth-cleanup-2 (2026-11-20, the end-to-end living-corpus
 > depth pass), night-depth-cleanup-Z-1 (2026-12-01, the Z-1 total
-> depth pass — outcome below).
+> depth pass — outcome below), night-depth-cleanup-Z-1 second pass
+> (2026-12-08, at the post-night-cyber-blade-6 head — outcome
+> directly below the first).
+>
+> **night-depth-cleanup-Z-1 second-pass outcome** (2026-12-08) — the
+> org-move head (night-cyber-blade-6) made the live tree's references
+> organization-canonical, and this pass re-baselined the cleanup floor
+> on top of it. The mechanical floor held: language-audit, stale-hunt,
+> emoji-audit, scope-census, codespell, shfmt, bash -n, and yamllint
+> all PASS clean before the pass started. The depth hunt found three
+> drifts the gates either mis-parse or self-carry: (1) the docs-audit
+> negation-context window was one wrapped-prose line too narrow — the
+> aur.yml dated record's "was removed" verb sat four lines below its
+> citation, so a correctly-kept historical record read as a defect;
+> the trailing window widens from 2 to 4 lines. (2) The docs-audit
+> truth-note constants themselves had drifted (3138 test fns / 547
+> `.rs` files, recounted 2026-11-20) — the gate that hunts stale
+> counts carried stale counts; recounted to 3145 (2546 in `test/` +
+> 599 in `src/` + 11 in `build.rs`) and 550 tracked `.rs` files,
+> 79 shell/python scripts in `scripts/` (44 `.sh` + 35 `.py`).
+> (3) Section 3's triaging guidance mirrored the same drift and is
+> refreshed with the same recount. Standing policy: re-count the
+> truth-note constants at every depth pass, not just at every corpus
+> rule change.
 >
 > **night-depth-cleanup-Z-1 outcome** (2026-12-01) — the same directive
 > at the new head, source code = truth. The mechanical floor was at
@@ -168,11 +191,11 @@ removal/retirement/move/example framing on the line, in the preceding
 
 The era files and dated records quote test counts and theme counts that
 were accurate at their time; they stay verbatim. Current numbers for
-anyone triaging (recounted 2026-11-20, night-depth-cleanup-2): 3138
-`#[test]` fns across the tracked tree (2518 in `test/`, 609 in
+anyone triaging (recounted 2026-12-08, night-depth-cleanup-Z-1): 3145
+`#[test]` fns across the tracked tree (2546 in `test/`, 599 in
 `src/`, 11 in `build.rs`), 44 builtin themes (`THEME_COUNT`,
-`src/theme/mod.rs`), 547 tracked `.rs` files, 68 tracked shell/python
-scripts in `scripts/` (41 `.sh` + 27 `.py`, plus the `entropy_seed.rs`
+`src/theme/mod.rs`), 550 tracked `.rs` files, 79 tracked shell/python
+scripts in `scripts/` (44 `.sh` + 35 `.py`, plus the `entropy_seed.rs`
 microvm payload). The chroma engine sits at Phase 9-E (the locked
 current form). Historical entries are never retroactively updated.
 

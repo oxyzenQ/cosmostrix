@@ -105,12 +105,17 @@ def unreleased_only(text: str) -> str:
 def context_exempt(lines: list[str], idx: int) -> bool:
     """Is the claim on line idx (0-based) framed as intentional history?
 
-    Window: the hit line, up to 3 lines before, and 2 lines after —
+    Window: the hit line, up to 3 lines before, and 4 lines after —
     prose wraps, so the verb of a removal note ("X\n  was removed in")
-    regularly lands on the line after the reference itself. Fallback:
-    the enclosing markdown section, nearest heading above, capped.
+    regularly lands on the line after the reference itself, and a
+    wrapped bullet can carry it four lines down (the
+    night-depth-cleanup-Z-1 finding: the aur.yml dated record's
+    "was removed" verb sat 4 lines below the citation, one past the
+    old 2-line tail, and a correctly-kept record read as a defect).
+    Fallback: the enclosing markdown section, nearest heading above,
+    capped.
     """
-    window = "\n".join(lines[max(0, idx - 3) : idx + 3])
+    window = "\n".join(lines[max(0, idx - 3) : idx + 5])
     if HIST_RE.search(window):
         return True
     # Enclosing markdown section: nearest heading above, capped.
@@ -244,20 +249,20 @@ count_patterns = [
     (r"\b18 invariants\b", "22 invariants (chroma lock family, recounted 2026-11-20)"),
     (
         r"\b1[45]\d\d\+? tests\b",
-        "3138 test fns (current static count, recounted 2026-11-20)",
+        "3145 test fns (current static count, recounted 2026-12-08)",
     ),
-    (r"~1,?500 tests\b", "3138 test fns (current static count, recounted 2026-11-20)"),
+    (r"~1,?500 tests\b", "3145 test fns (current static count, recounted 2026-12-08)"),
     (
         r"\b220\+ source files\b|\b226 source\b",
-        "547 tracked .rs files (current, recounted 2026-11-20)",
+        "550 tracked .rs files (current, recounted 2026-12-08)",
     ),
     (
         r"~2,?500 tests\b|\b252[0-9] tests\b",
-        "3138 test fns (current static count, recounted 2026-11-20)",
+        "3145 test fns (current static count, recounted 2026-12-08)",
     ),
     (
         r"\b43[0-9] \.rs files\b",
-        "547 tracked .rs files (current, recounted 2026-11-20)",
+        "550 tracked .rs files (current, recounted 2026-12-08)",
     ),
     (r"Phase 9-B", "Phase 9-D (final form, CHROMA_DRAGON_ENGINE_VERSION)"),
 ]

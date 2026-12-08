@@ -76,6 +76,32 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-depth-cleanup-Z-1 second pass - the cleanup floor re-baselined at the org-move head
+
+- The mechanical floor held at the post-blade-6 head before any
+  change: language-audit, stale-hunt, emoji-audit, scope-census,
+  codespell, shfmt, bash -n, and yamllint all PASS clean; the depth
+  hunt then found three drifts the gates either mis-parse or
+  self-carry.
+- `scripts/gates/docs-audit.py`: the negation-context trailing
+  window widens from 2 to 4 lines — the aur.yml dated record's "was
+  removed" verb sat four wrapped-prose lines below its citation, so
+  a correctly-kept historical record read as a defect
+  (night-depth-cleanup-Z-1 finding, registered in
+  docs/FUTURE_BACKLOG.md).
+- The same gate's truth-note constants are recounted (the
+  stale-count hunter carried stale counts): 3145 `#[test]` fns
+  (2546 in `test/` + 599 in `src/` + 11 in `build.rs`) and 550
+  tracked `.rs` files, both recounted 2026-12-08; the prior values
+  (3138 / 547, recounted 2026-11-20) had drifted behind the
+  blade-4/5 test additions.
+- `docs/FUTURE_BACKLOG.md`: section 3's triaging guidance mirrors
+  the recount (3145 / 550 / 79 shell+python scripts in `scripts/`,
+  44 `.sh` + 35 `.py`), and the header ledger gains the dated
+  second-pass outcome record. Standing policy recorded with it:
+  re-count the truth-note constants at every depth pass, not just at
+  every corpus rule change.
+
 ### fix: night-cyber-blade-6 - the repository references move to the oxyzenQ-systems organization end to end
 
 - The repository moved to `github.com/oxyzenQ-systems/cosmostrix`
