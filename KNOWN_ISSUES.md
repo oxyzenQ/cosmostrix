@@ -182,7 +182,7 @@ Run `cosmostrix --reset-terminal` to perform 5-layer recovery
 
 This is a fundamental limitation — no process can intercept forced
 termination. Tracked in
-[#15](https://github.com/oxyzenQ/cosmostrix/issues/15). Not planned
+[#15](https://github.com/oxyzenQ-systems/cosmostrix/issues/15). Not planned
 for fix; the `--reset-terminal` recovery path is the official remedy.
 
 ---
@@ -707,7 +707,7 @@ second failure would mean a real regression, not weather.
 ## Reporting new issues
 
 If you encounter an issue not listed here, please open a GitHub issue
-at <https://github.com/oxyzenQ/cosmostrix/issues> with:
+at <https://github.com/oxyzenQ-systems/cosmostrix/issues> with:
 
 1. **Platform**: OS version, terminal emulator, terminal version
 2. **cosmostrix version**: `cosmostrix --version`

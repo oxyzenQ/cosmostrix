@@ -5,14 +5,15 @@ use crate::output::spinner::{Spinner, Style};
 use crate::output::{brand_bold, ok_bold, println_safe, warn_bold};
 use std::process::Command;
 
-const GITHUB_API_URL: &str = "https://api.github.com/repos/oxyzenQ/cosmostrix/releases/latest";
-const RELEASES_URL: &str = "https://github.com/oxyzenQ/cosmostrix/releases/latest";
+const GITHUB_API_URL: &str =
+    "https://api.github.com/repos/oxyzenQ-systems/cosmostrix/releases/latest";
+const RELEASES_URL: &str = "https://github.com/oxyzenQ-systems/cosmostrix/releases/latest";
 
 /// NIGHT-hunter-7 (owner hunt 2026-09-05): error when no HTTP fetcher is
 /// installed. Actionable on purpose — names both accepted tools AND the
 /// manual URL, so a curl-less system (Alpine/busybox, minimal containers,
 /// older Windows, hardened distros) never hits a dead end.
-const NO_FETCHER_MSG: &str = "neither curl nor wget is available on PATH; install either via your package manager, or check the latest release manually at https://github.com/oxyzenQ/cosmostrix/releases/latest";
+const NO_FETCHER_MSG: &str = "neither curl nor wget is available on PATH; install either via your package manager, or check the latest release manually at https://github.com/oxyzenQ-systems/cosmostrix/releases/latest";
 
 /// Canonical GitHub API URL for update checks (exposed for metadata tests).
 #[cfg(test)]
@@ -112,7 +113,7 @@ fn wget_failure(code: i32) -> &'static str {
 fn http_failure(code: u16) -> &'static str {
     match code {
         403 => "GitHub API request was rate-limited or forbidden",
-        404 => "no latest GitHub release found for oxyzenQ/cosmostrix",
+        404 => "no latest GitHub release found for oxyzenQ-systems/cosmostrix",
         _ => "GitHub API returned an unexpected error",
     }
 }
@@ -402,7 +403,7 @@ mod tests {
         output.stdout = b"{\"message\":\"Not Found\"}\n404".to_vec();
         assert_eq!(
             curl_body(&output),
-            Err("no latest GitHub release found for oxyzenQ/cosmostrix".to_string())
+            Err("no latest GitHub release found for oxyzenQ-systems/cosmostrix".to_string())
         );
     }
 }

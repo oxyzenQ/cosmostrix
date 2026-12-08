@@ -5,7 +5,7 @@
 -->
 
 **Owner:** rezky_nightky (oxyzenQ)
-**Repository:** <https://github.com/oxyzenQ/cosmostrix>
+**Repository:** <https://github.com/oxyzenQ-systems/cosmostrix>
 **Source license:** AGPL-3.0-only
 
 Commercial licensing is separate from trademark licensing. See [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).

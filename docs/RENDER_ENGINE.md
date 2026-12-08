@@ -646,7 +646,7 @@ academic work or another project, please cite:
   author       = {rezky\_nightky (oxyzenQ)},
   title        = {cosmostrix: Professional-grade cinematic Matrix rain renderer},
   year         = {2026},
-  url          = {https://github.com/oxyzenQ/cosmostrix},
+  url          = {https://github.com/oxyzenQ-systems/cosmostrix},
   note         = {Diff-based terminal rendering engine, v50.x},
 }
 ```

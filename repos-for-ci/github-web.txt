@@ -17,6 +17,6 @@
 # max-age off: the page's Last-Modified dates the estate's own latest
 # push, not a mirror's staleness.
 # purpose: github web and release asset surface
-# probe-path: oxyzenQ/cosmostrix
+# probe-path: oxyzenQ-systems/cosmostrix
 # max-age-days: off
 https://github.com

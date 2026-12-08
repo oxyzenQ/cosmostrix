@@ -136,7 +136,7 @@ mod tests {
             "version_report must contain canonical author 'rezky_nightky (oxyzenQ)', got:\n{report}"
         );
         assert!(
-            report.contains("https://github.com/oxyzenQ/cosmostrix"),
+            report.contains("https://github.com/oxyzenQ-systems/cosmostrix"),
             "version_report must contain canonical source URL, got:\n{report}"
         );
     }
@@ -165,7 +165,7 @@ mod tests {
             fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"))
                 .expect("read Cargo.toml");
         assert!(
-            cargo_toml.contains("https://github.com/oxyzenQ/cosmostrix"),
+            cargo_toml.contains("https://github.com/oxyzenQ-systems/cosmostrix"),
             "Cargo.toml repository must use canonical oxyzenQ"
         );
         assert!(

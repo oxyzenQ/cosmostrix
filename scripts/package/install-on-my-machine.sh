@@ -36,7 +36,7 @@
 set -euo pipefail
 
 cosmostrix="cosmostrix"
-REPO_URL="https://github.com/oxyzenQ/cosmostrix"
+REPO_URL="https://github.com/oxyzenQ-systems/cosmostrix"
 
 usage() {
 	cat <<EOF

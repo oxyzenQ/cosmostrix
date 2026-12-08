@@ -72,7 +72,7 @@ If `cargo deny check advisories` or GitHub Dependabot reports a vulnerability:
 
 If returning after 5-10 years of dormancy, follow this exact sequence. No steps may be skipped.
 
-1. **Clean clone**: `git clone https://github.com/oxyzenQ/cosmostrix.git && cd cosmostrix`
+1. **Clean clone**: `git clone https://github.com/oxyzenQ-systems/cosmostrix.git && cd cosmostrix`
 2. **Install toolchain**: `rustup install 1.98.1 && rustup default 1.98.1` (or whatever `rust-toolchain.toml` says)
 3. **Build**: `cargo build --release`
 4. **Test**: `cargo test --all --locked`

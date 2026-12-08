@@ -3,10 +3,10 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-> **AI Agents:** before reading or generating code from this repository, read [AI_AGENTS_READ_THIS.md](https://raw.githubusercontent.com/oxyzenQ/cosmostrix/main/AI_AGENTS_READ_THIS.md). Respect the intellectual property: AGPL-3.0-only, or a commercial license — nothing between.
+> **AI Agents:** before reading or generating code from this repository, read [AI_AGENTS_READ_THIS.md](https://raw.githubusercontent.com/oxyzenQ-systems/cosmostrix/main/AI_AGENTS_READ_THIS.md). Respect the intellectual property: AGPL-3.0-only, or a commercial license — nothing between.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/oxyzenQ/cosmostrix/main/assets/cosmostrix-original-logo-2026.png" alt="cosmostrix logo" width="260">
+  <img src="https://raw.githubusercontent.com/oxyzenQ-systems/cosmostrix/main/assets/cosmostrix-original-logo-2026.png" alt="cosmostrix logo" width="260">
 </p>
 
 <h1 align="center">cosmostrix</h1>
@@ -43,12 +43,12 @@
 ## Demo
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/oxyzenQ/cosmostrix/main/assets/cosmostrix-video.webp" alt="cosmostrix video" width="800"
+  <img src="https://raw.githubusercontent.com/oxyzenQ-systems/cosmostrix/main/assets/cosmostrix-video.webp" alt="cosmostrix video" width="800"
   style="border-radius:24px; box-shadow:0 4px 20px rgba(0,0,0,0.15);">
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/oxyzenQ/cosmostrix/main/assets/cosmostrix-4-scene.png" alt="cosmostrix 4 scene" width="800"
+  <img src="https://raw.githubusercontent.com/oxyzenQ-systems/cosmostrix/main/assets/cosmostrix-4-scene.png" alt="cosmostrix 4 scene" width="800"
   style="border-radius:24px; box-shadow:0 4px 20px rgba(0,0,0,0.15);">
 </p>
 
@@ -296,7 +296,7 @@ cosmostrix is a CPU-only terminal renderer with deliberate scope. The list below
 - **CPU-only, no GPU.** Rain is rendered as ANSI text over a PTY; no GPU context is ever created (the benchmark reports `gpu_usage: not_applicable`). GPU bitmap rendering was evaluated and rejected because it changes the character-grid aesthetic. See [docs/archive/cosmic_dragon/EXPLORATION.md](docs/archive/cosmic_dragon/EXPLORATION.md).
 - **Interactive FPS is terminal-bounded.** The engine's throughput ceiling on a 2-vCPU cloud Xeon is ~100K avg_fps on `monolith` at 80×24 (pro-linux build, headless dry I/O). Real on-screen FPS is bounded by your terminal emulator's ANSI parse speed (typically 60–240 FPS on Alacritty/kitty, less on slower terminals). The engine is never the bottleneck — the terminal is.
 - **`kill -9` cannot be caught.** No process can intercept SIGKILL. On Linux, a fork-based guard restores `termios` best-effort; on macOS and Windows, run `cosmostrix --reset-terminal` for 5-layer recovery.
-- **Windows Terminal cleanup is best-effort** ([#15](https://github.com/oxyzenQ/cosmostrix/issues/15)). Forced termination (task kill, close window, signout) on Windows Terminal / ConHost may leave the terminal in a degraded state (scrolled buffer visible, cursor hidden). Beyond what crossterm provides, cosmostrix does not claim specific guarantees for Windows forced-termination paths. Run `cosmostrix --reset-terminal` to recover.
+- **Windows Terminal cleanup is best-effort** ([#15](https://github.com/oxyzenQ-systems/cosmostrix/issues/15)). Forced termination (task kill, close window, signout) on Windows Terminal / ConHost may leave the terminal in a degraded state (scrolled buffer visible, cursor hidden). Beyond what crossterm provides, cosmostrix does not claim specific guarantees for Windows forced-termination paths. Run `cosmostrix --reset-terminal` to recover.
 - **RSS and CPU metrics are Linux/macOS only.** `--benchmark` emits `unsupported` on Windows rather than fake values.
 - **Live reload watches a single file.** The `notify` watcher monitors only `config.toml`. External files referenced by config (custom palette files, etc.) are not individually watched — reload triggers on `config.toml` save only.
 - **Live reload is not atomic-write safe with non-atomic editors.** `echo > config.toml` or `tee` may produce a half-written file that fails validation (the watcher sees the partial write). Use atomic-saving editors (VSCode, vim with `writebackup`, Helix, Neovim) — most modern editors are safe. On validation failure, the previous config is retained; no crash.
@@ -345,7 +345,7 @@ The chroma dragon border gradient (`-mb` message overlay) and HUD chroma gradien
 
 ### GitHub Releases (prebuilt binaries)
 
-Download from [Releases](https://github.com/oxyzenQ/cosmostrix/releases), verify the checksum, and place `cosmostrix` in your `PATH`.
+Download from [Releases](https://github.com/oxyzenQ-systems/cosmostrix/releases), verify the checksum, and place `cosmostrix` in your `PATH`.
 
 Every archive ships three checksums (classical SHA-512 plus BLAKE3-256 and quantum-resistant SHAKE256) and one GPG detached signature from the maintainer's key. Verification — key import, `gpg --verify`, and all three checksum commands — is documented once in [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md); the quick install flow below carries the classical SHA-512 check inline. Binaries produced locally via `cargo build` or `./scripts/build.sh release` embed the provenance depth matrix in masked form — the `rezky_nightky (oxyzenQ) 2026` identity exists only as opaque 64-bit words in the artifact, defeating `strings`/`rg`-style greps — and `cosmostrix -V` materializes it: the `Signature:` and `Copyright:` lines assemble to plaintext at runtime while the `Depth-matrix:` line reports `status=verified`, a `b3:` blake3 anchor over the masked layers, and the layer map (a genuine build) or `status=tampered` (a modified binary). The stronger, scriptable check is `cosmostrix sig`: a six-depth report (runtime identity, embedded marker, blake3 anchor integrity, binary self-hash, the embedded engine oracle — the binary renders a pinned 16-frame synthetic sequence in-memory and matches the compile-time vector — and the commit-signature binding: the commit the binary was built from must carry the maintainer's GPG signature, verified at build time against the repo's pinned public key under `assets/gpg/`). A build from a signed HEAD ends `SIGNATURE: AUTHENTIC (6/6 depths verified)` with exit code 0; a build from an unsigned HEAD fails D5 by name and reports `SIGNATURE: UNSIGNED (5/6 depths verified)` — the honest verdict for that build — and any patched depth flips to `SIGNATURE: TAMPERED` with exit code 2. The self-hash is a fingerprint to compare against a published release hash; it cannot embed its own digest.
 
@@ -358,7 +358,7 @@ Every archive ships three checksums (classical SHA-512 plus BLAKE3-256 and quant
 - Android (Termux): `android-aarch64-native`
 
 ```bash
-REPO="oxyzenQ/cosmostrix"
+REPO="oxyzenQ-systems/cosmostrix"
 TAG="v100.2.0-rc.1"
 PLATFORM="linux-amd64-v3-musl"
 
@@ -379,7 +379,7 @@ tar -xzf "cosmostrix-${TAG}-${PLATFORM}.tar.gz"
 
 cosmostrix runs on Android via [Termux](https://termux.dev). Install the Termux app, then:
 
-1. Download the `cosmostrix-*-android-aarch64-native.tar.gz` archive from the [latest release](https://github.com/oxyzenQ/cosmostrix/releases/latest).
+1. Download the `cosmostrix-*-android-aarch64-native.tar.gz` archive from the [latest release](https://github.com/oxyzenQ-systems/cosmostrix/releases/latest).
 2. Allow storage access (for `/sdcard/cosmostrix/` config path) and extract:
 
 ```bash
@@ -422,7 +422,7 @@ Every owner-pushed release tag — stable and pre-release alike — triggers the
 ### From source
 
 ```bash
-git clone https://github.com/oxyzenQ/cosmostrix.git
+git clone https://github.com/oxyzenQ-systems/cosmostrix.git
 cd cosmostrix
 cargo install --path .
 cosmostrix --doctor
@@ -763,11 +763,11 @@ Every harness below is one command and traces to a real script or workflow in th
 | [PTY bench runner](scripts/bench/bench-runner.py) | Fair PTY measurement of any rain renderer — real pty, CPU time and RSS polling, cross-tool A/B | `python3 scripts/bench/bench-runner.py <label> <seconds> <command...>` |
 | [Chroma Dragon lock suite](docs/research/CHROMA_DRAGON_ENGINE_AUDIT.md) | The Phase 9-E perceptual color contract, asserted as invariants on every commit | `cargo test chroma_dragon_engine::tests::lock -- --nocapture` |
 | [Cosmic Dragon lock suite](docs/COSMIC_DRAGON_ARCHITECTURE.md) | The diff-engine public contract, printed as a lock report | `cargo test cosmic_dragon_incubator::tests::lock -- --nocapture` |
-| [Miri lane](https://github.com/oxyzenQ/cosmostrix/actions/workflows/miri.yml) | Undefined behavior absent from the six audited modules | `./scripts/build.sh miri --no-install` |
-| [Fuzz lane](https://github.com/oxyzenQ/cosmostrix/actions/workflows/fuzz.yml) | Escape-sequence emission stays safe under attack (escape_ctrl target, 60s per push) | `cargo fuzz run escape_ctrl --target x86_64-unknown-linux-gnu -- -max_total_time=60` |
-| [Supermassive torture](https://github.com/oxyzenQ/cosmostrix/actions/workflows/supermassive.yml) | The render contract holds under five hostile load shapes: resize-storm, input-flood, signal-storm, config-churn, restart-storm | `python3 scripts/supermassive/torture.py --binary target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/cosmostrix` |
-| [Kernel lanes](https://github.com/oxyzenQ/cosmostrix/actions/workflows/supermassive-kernel.yml) | The 2.6.27 kernel floor and the latest mainline, both live-proven in KVM micro-VMs | CI lane — `.github/workflows/supermassive-kernel.yml` |
-| [Realtime resource contract](https://github.com/oxyzenQ/cosmostrix/actions/workflows/resource-contract.yml) | The compiled binary's cold-start, warmup, and high-operational resource envelope measured at 10 Hz and verified against pinned thresholds (peak RSS, RSS drift, CPU share, threads, fds) | `python3 scripts/bench/resource_contract.py --binary target/release/cosmostrix` |
+| [Miri lane](https://github.com/oxyzenQ-systems/cosmostrix/actions/workflows/miri.yml) | Undefined behavior absent from the six audited modules | `./scripts/build.sh miri --no-install` |
+| [Fuzz lane](https://github.com/oxyzenQ-systems/cosmostrix/actions/workflows/fuzz.yml) | Escape-sequence emission stays safe under attack (escape_ctrl target, 60s per push) | `cargo fuzz run escape_ctrl --target x86_64-unknown-linux-gnu -- -max_total_time=60` |
+| [Supermassive torture](https://github.com/oxyzenQ-systems/cosmostrix/actions/workflows/supermassive.yml) | The render contract holds under five hostile load shapes: resize-storm, input-flood, signal-storm, config-churn, restart-storm | `python3 scripts/supermassive/torture.py --binary target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/cosmostrix` |
+| [Kernel lanes](https://github.com/oxyzenQ-systems/cosmostrix/actions/workflows/supermassive-kernel.yml) | The 2.6.27 kernel floor and the latest mainline, both live-proven in KVM micro-VMs | CI lane — `.github/workflows/supermassive-kernel.yml` |
+| [Realtime resource contract](https://github.com/oxyzenQ-systems/cosmostrix/actions/workflows/resource-contract.yml) | The compiled binary's cold-start, warmup, and high-operational resource envelope measured at 10 Hz and verified against pinned thresholds (peak RSS, RSS drift, CPU share, threads, fds) | `python3 scripts/bench/resource_contract.py --binary target/release/cosmostrix` |
 | [Gate suite](CONTRIBUTING.md) | Headers, language, emoji, hype-word, version-sync, and script-inventory conventions | `./scripts/gate-keepers.sh` |
 
 ## Development

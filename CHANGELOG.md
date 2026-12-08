@@ -76,6 +76,32 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-cyber-blade-6 - the repository references move to the oxyzenQ-systems organization end to end
+
+- The repository moved to `github.com/oxyzenQ-systems/cosmostrix`
+  (the personal-account URL still answers with a 301 redirect, so
+  no shipped link ever broke), but the tree still carried the old
+  personal-account spelling everywhere. This pass rewrites every
+  live reference to the organization owner: the update lane
+  (`src/platform/update.rs` API/releases URLs and its 404 message,
+  `src/platform/root_guard.rs` refusal text), the metadata surface
+  (`Cargo.toml` repository field, `NOTICE`, `README.md` raw asset
+  and badge URLs plus the install-from-source `REPO` variable,
+  `CONTRIBUTING.md`, `TRADEMARK.md`, `KNOWN_ISSUES.md`, the live
+  docs under `docs/`), the AXP1-ZnQ probe path
+  (`repos-for-ci/github-web.txt`), and the canonical-URL assertions
+  in `test/tests/loc.rs`, which now pin the organization URL.
+- Intentionally unchanged: the owner profile links
+  (`github.com/oxyzenQ` in README/TRADEMARK/COMMERCIAL_LICENSE and
+  the VERIFY_RELEASE GPG key surface) and every sibling-repo
+  reference (`github.com/oxyzenQ/zelynic`, `github.com/oxyzenQ/zejtron`)
+  — those live on the personal account and resolve live. Historical
+  records (`docs/archive/`, `docs/audits/`, `docs/research/`,
+  the released CHANGELOG eras) keep the spelling of their day.
+- `.github/FUNDING.yml` already carried `open_collective:
+  oxyzenQ-systems` from the blade-2 support-channel pass; verified,
+  not re-touched.
+
 ### feat: night-cyber-blade-5 - the AUR support retires end to end
 
 - Owner decision: the AUR packaging lane carries a maintenance burden

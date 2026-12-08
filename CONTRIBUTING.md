@@ -13,7 +13,7 @@
 **Clone + Build**:
 
 ```bash
-git clone https://github.com/oxyzenQ/cosmostrix.git
+git clone https://github.com/oxyzenQ-systems/cosmostrix.git
 cd cosmostrix
 cargo build                # debug build
 cargo build --release      # optimized release build

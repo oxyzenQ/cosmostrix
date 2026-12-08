@@ -22,7 +22,7 @@ description = "Professional-grade cinematic Matrix rain renderer for serious ter
 # the diagnostics LICENSE_LINE constant renders as
 # "AGPL-3.0-only OR Commercial".
 license = "AGPL-3.0-only OR LicenseRef-Commercial"
-repository = "https://github.com/oxyzenQ/cosmostrix"
+repository = "https://github.com/oxyzenQ-systems/cosmostrix"
 # night-improve-11: the docs.rs rustdoc tree is hosted and green -
 # docs.rs/cosmostrix resolves HTTP 200 live (verified against the
 # registry lane at audit time; crate 100.0.7 is the published head,

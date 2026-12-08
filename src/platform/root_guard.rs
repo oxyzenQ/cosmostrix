@@ -125,7 +125,7 @@ pub(crate) fn root_update_refusal_lines() -> [&'static str; 8] {
         "  wget against the GitHub releases API with uid 0 privileges.",
         "  No override exists. Drop sudo/su and re-run --check-update as a",
         "  regular user, or check the latest release manually at",
-        "  https://github.com/oxyzenQ/cosmostrix/releases/latest",
+        "  https://github.com/oxyzenQ-systems/cosmostrix/releases/latest",
         "  Policy: root runs are local-render-only. Read",
         "  docs/SECURITY_AUDIT.md, \"Running as Root\".",
     ]

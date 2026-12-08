@@ -45,7 +45,7 @@ Documented **"no new unsafe in renderer/core paths"** policy (`docs/archive/SIMD
 
 ## 2. Network Access — Opt-in Only, No Telemetry
 
-**No network dependencies in `Cargo.toml`.** The **only** network code is `src/platform/update.rs`: triggered by `cosmostrix --check-update` option only (never from startup, background timer, or interactive event loop); shells out to the system `curl` binary with `--silent --max-time 15` and `User-Agent: cosmostrix`, falling back to `wget -q -O - -T 15` when curl is not installed (NIGHT-hunter-7: curl-less systems such as Alpine/busybox or minimal containers); `GET https://api.github.com/repos/oxyzenQ/cosmostrix/releases/latest` with `Accept: application/vnd.github+json` header. **Outbound data**: NONE — no query parameters, no body, no cookies, no auth tokens, no client identifiers beyond the literal string "cosmostrix". Response handling parses `tag_name` from JSON, prints up-to-date or update-available status. No download, no auto-update. `docs/SYSTEM_REQUIREMENTS.md:254` documents: "Network — fully offline, no telemetry or update checks by default".
+**No network dependencies in `Cargo.toml`.** The **only** network code is `src/platform/update.rs`: triggered by `cosmostrix --check-update` option only (never from startup, background timer, or interactive event loop); shells out to the system `curl` binary with `--silent --max-time 15` and `User-Agent: cosmostrix`, falling back to `wget -q -O - -T 15` when curl is not installed (NIGHT-hunter-7: curl-less systems such as Alpine/busybox or minimal containers); `GET https://api.github.com/repos/oxyzenQ-systems/cosmostrix/releases/latest` with `Accept: application/vnd.github+json` header. **Outbound data**: NONE — no query parameters, no body, no cookies, no auth tokens, no client identifiers beyond the literal string "cosmostrix". Response handling parses `tag_name` from JSON, prints up-to-date or update-available status. No download, no auto-update. `docs/SYSTEM_REQUIREMENTS.md:254` documents: "Network — fully offline, no telemetry or update checks by default".
 
 ## 3. Filesystem Access — Strict Whitelist
 
@@ -208,7 +208,7 @@ The guard is **two-tier** (NIGHT-security-4 follow-up, 2026-09-21):
   network fetch can skip it. No override exists — no flag, no env
   var. Forced-root environments check releases from a user shell or
   the manual releases URL
-  (`https://github.com/oxyzenQ/cosmostrix/releases/latest`).
+  (`https://github.com/oxyzenQ-systems/cosmostrix/releases/latest`).
 
 **If you are forced to run as root anyway** (documented mitigation, in
 order of preference):
