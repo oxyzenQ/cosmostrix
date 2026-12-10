@@ -6,9 +6,8 @@
 #
 # Direct-main dependency updates use a two-phase privilege model:
 # - validate: read-only token, dependency update, full checks, lockfile artifact
-# - commit: write token, no dependency code execution, workspace
-#   Cargo.lock allowlist only (night-zen-1: every workspace lockfile,
-#   not just the root's)
+# - ship: the validated lane lands through a pull request armed with
+#   auto-merge (night-independent-4)
 #
 # The AXP1-ZnQ (Architect's eXecution Protocol 1) address refresh rides
 # the same lane (night-learning-into-darkness-1): after the dependency
@@ -18,34 +17,36 @@
 # fetch below is the lane's first catalog consumer: the keyserver list
 # is no longer a hardcoded pair.
 #
-# ── How this workflow pushes to main under the branch ruleset ──
+# ── The zero-secret ship lane (night-independent-4) ──
 #
-# The estate ruleset (main-quality-oxyzenQ) declines pushes that act as
-# the github-actions[bot] identity (GH013: Repository rule violations,
-# maintenance runs #65/#66/#67 of 2026-11-29/30): the commit phase
-# checked out with the default GITHUB_TOKEN, so the validated Cargo.lock
-# never landed. The fix is the zylaxion night-simple-2 contract: the
-# commit job checks out with the MAINTENANCE_PAT secret (a fine-grained
-# PAT with repository contents write on this repo). The PAT acts as the
-# owner identity, so the ruleset bypass list admits the push and the
-# ruleset itself stays untouched.
+# The retired architecture - a direct push to main with the
+# MAINTENANCE_PAT secret, evaluated as the ruleset bypass user - is
+# gone: the owner emptied the quality ruleset's bypass list and
+# deleted the MAINTENANCE_PAT secret, so a direct push can never
+# evaluate as an allowed actor again, and it must not, that was the
+# whole point. The lane now ships through the same wall every human
+# ships through: a lane pull request (branch chore/deps-weekly-<date>),
+# armed with auto-merge, merged by GitHub itself the moment the
+# required status check ("build.sh check-all -q", the check job's
+# display name in ci.yml) on the pull request concludes green.
+# Approvals are not required for attributed actors; the ruleset allows
+# merge and rebase (this lane arms MERGE); the branch deletes itself
+# on merge. A red verdict closes the pull request and deletes the
+# branch automatically - the owner's Sunday posture is hands off while
+# everything is green, and one decision (CALL OWNER) while it is not.
 #
-# The two-phase privilege model is unchanged: validate keeps the
-# short-lived GITHUB_TOKEN (repo-scoped, expires with the job,
-# permissions exactly what each job's `permissions:` block declares):
-#   - validate: contents:read + persist-credentials:false → cannot push
-#   - commit:   contents:write via MAINTENANCE_PAT → pushes the
-#     validated Cargo.lock and catalog to main
-# With no MAINTENANCE_PAT secret set, the token expression falls back
-# to GITHUB_TOKEN and the commit-phase preflight below fails fast and
-# loud with the exact remedy, instead of a cryptic GH013 rejection at
-# the push step after the whole validate lane already burned its
-# minutes. The commit author stays github-actions[bot]; the ruleset
-# judges the pushing credential (the PAT), not the commit author.
-# Unlike a GITHUB_TOKEN push, a PAT push triggers the fleet workflows
-# on the landed dependency commit (the GitHub recursion guard covers
-# only the ephemeral token), so every week's lockfile lands with its
-# own CI run.
+# The whole ship rides the Actions job token: contents:write pushes
+# the lane branch, pull-requests:write opens/closes/merges the lane
+# pull request, actions:write approves the pending pull_request run
+# and dispatches the fast lane on the branch. No stored token, no
+# bypass actor, no secret to leak. The shipping lifecycle - supersede
+# stale lanes, push, open, approve, dispatch, arm, watchdog - lives in
+# scripts/ci/ship-dependency-lane.sh, ported from the zejtron
+# night-independent-4 contract with this repo's required check and
+# merge method. The two GitHub facts the design rides (the
+# approval-required state on job-token pull requests, the
+# workflow_dispatch exception to the recursion rule) are documented
+# in that script's header.
 
 name: Cosmic Dragon Guard - Dependency Maintenance
 
@@ -454,69 +455,44 @@ jobs:
             ${{ runner.temp }}/axp1-address-manifest.txt
           if-no-files-found: error
 
-  commit:
-    name: Cosmic Dragon Guard - Dependency Commit
+  ship:
+    name: Cosmic Dragon Guard - Dependency Ship
     runs-on: ubuntu-24.04
     needs: validate
     if: needs.validate.outputs.locks_changed == 'true' || needs.validate.outputs.addresses_changed == 'true'
-    timeout-minutes: 5
+    # The ship rides the watchdog in scripts/ci/ship-dependency-lane.sh
+    # up to its merged-or-armed verdict: the generous 30-minute budget
+    # covers the supersede pass, the branch push, the pull request, the
+    # approved fast lane, and the poll loop to the merge.
+    timeout-minutes: 30
+    # The zero-secret law (night-independent-4): the ship rides the
+    # Actions job token alone. contents:write pushes the lane branch
+    # and lets auto-merge land it; pull-requests:write opens, closes
+    # and merges the lane pull request; actions:write approves the
+    # pending pull_request run and dispatches the fast lane on the
+    # branch. No stored token, no bypass actor - the lane merges
+    # through the same ruleset as every human.
     permissions:
       contents: write
+      pull-requests: write
+      actions: write
+
+    env:
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      GITHUB_TOKEN: ${{ github.token }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          # The write credential rides the MAINTENANCE_PAT secret (see
-          # the authentication note at the top of this file, the
-          # zylaxion night-simple-2 contract): the ruleset admits the
-          # PAT as the owner identity, while a default GITHUB_TOKEN
-          # push is declined with GH013 rule violations. The
-          # github.token fallback keeps the lane honest on repos
-          # without the ruleset; the preflight below makes a missing
-          # or dead secret fail fast and loud instead.
-          token: ${{ secrets.MAINTENANCE_PAT || github.token }}
-          fetch-depth: 0
-
-      # night-simple-2: fail fast and loud when the ship credential is
-      # missing or dead. A Sunday morning must never burn the whole
-      # validate lane and then die on a cryptic GH013 at the push.
-      # 200 = the credential answers for this repository; 401 =
-      # expired or revoked; a 200 body without the push permission =
-      # the repository is outside the token's scope or the contents
-      # write grant is missing.
-      - name: Preflight the ship credential (MAINTENANCE_PAT)
-        env:
-          MAINTENANCE_PAT: ${{ secrets.MAINTENANCE_PAT }}
-        run: |
-          if [ -z "$MAINTENANCE_PAT" ]; then
-            echo "::error::the MAINTENANCE_PAT secret is not set - add the repo-scoped PAT under"
-            echo "::error::Settings > Secrets and variables > Actions; until it lands, the Sunday lane ships nothing"
-            exit 1
-          fi
-          code="$(curl -s -o /dev/null -w '%{http_code}' \
-            -H "Authorization: Bearer $MAINTENANCE_PAT" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}")"
-          if [ "$code" = "401" ]; then
-            echo "::error::the MAINTENANCE_PAT token is expired or revoked - regenerate it"
-            echo "::error::and update the MAINTENANCE_PAT secret"
-            exit 1
-          fi
-          if [ "$code" != "200" ]; then
-            echo "::error::the MAINTENANCE_PAT token answered ${code} on the repository"
-            echo "::error::endpoint - check its scope, repository list and expiry"
-            exit 1
-          fi
-          push_ok="$(curl -s \
-            -H "Authorization: Bearer $MAINTENANCE_PAT" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}" \
-            | jq -r '.permissions.push // "false"')"
-          if [ "$push_ok" != "true" ]; then
-            echo "::error::the MAINTENANCE_PAT token has no contents write access on this repository"
-            echo "::error::grant repository contents read and write for this repo in the token settings"
-            exit 1
-          fi
-          echo "preflight: the ship credential answers (HTTP ${code}, push ${push_ok})"
+          ref: ${{ github.event.repository.default_branch }}
+          # night-independent-4: the checkout keeps its job-token
+          # credentials - the ship lane pushes its lane branch with
+          # the same token (contents:write above). The retired
+          # MAINTENANCE_PAT checkout is gone with the secret: there
+          # is no bypass user to evaluate a direct push as anymore,
+          # and this job never touches the default branch directly.
+          fetch-depth: 1
 
       - name: Download validated Cargo.lock
         if: needs.validate.outputs.locks_changed == 'true'
@@ -545,8 +521,10 @@ jobs:
       # the refresh rewrote ride the same exact-path law - the manifest
       # names them, never a glob, so no staging debris can ever join
       # the bot commit; the allowlist below is the lockfile walk plus
-      # exactly that manifest, nothing else.
-      - name: Commit dependency and address update
+      # exactly that manifest, nothing else. The commit gate is
+      # unchanged from the retired commit phase; only the landing
+      # moved - the direct push became the ship script's pull request.
+      - name: Commit the validated dependency and address lane
         shell: bash
         run: |
           set -euo pipefail
@@ -624,7 +602,41 @@ jobs:
             message="${message}"$'\n\n'"$(cat "${NOTE}")"
           fi
           git commit -m "${message}"
-          git push origin HEAD:main
+
+      - name: Write the lane pull request body
+        shell: bash
+        run: |
+          note_file="${RUNNER_TEMP}/axp1-refresh/axp1-address-note.txt"
+          {
+            echo "Weekly dependency sweep - the validated lane (auto-merge armed)."
+            echo
+            echo "- validation run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "- the sweep froze the serde family at its committed versions (the deny.toml ban; night-independent-5)"
+            echo "- green required check merges the lane automatically"
+            echo "- red required check closes and deletes the lane automatically"
+            if [[ -s "$note_file" ]]; then
+              echo
+              echo "Address catalog note:"
+              echo
+              sed 's/^/> /' "$note_file"
+            fi
+          } > "${RUNNER_TEMP}/lane-pr-body.md"
+
+      # The shipping lifecycle (night-independent-4) - supersede any
+      # stale lane pull request, push the lane branch, open the pull
+      # request, approve the pending pull_request run (the required
+      # check must come from the pull request's own check suite),
+      # dispatch the fast lane on the branch, arm auto-merge, and ride
+      # the watchdog to the verdict. The whole contract, with its two
+      # GitHub facts, lives in scripts/ci/ship-dependency-lane.sh.
+      - name: Ship the lane (supersede, branch, pull request, approve, dispatch, auto-merge, watchdog)
+        shell: bash
+        run: |
+          ./scripts/ci/ship-dependency-lane.sh \
+            --head "chore/deps-weekly-$(date -u +%Y-%m-%d)" \
+            --base "${DEFAULT_BRANCH}" \
+            --title "chore(deps): maintenance deps weekly ($(date -u +%Y-%m-%d))" \
+            --body-file "${RUNNER_TEMP}/lane-pr-body.md"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

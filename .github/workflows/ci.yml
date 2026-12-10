@@ -19,6 +19,15 @@ name: Cosmic Dragon Guard - CI
 'on':
   push:
   pull_request:
+  # night-independent-4: the maintenance ship lane dispatches this
+  # workflow on its lane branch (scripts/ci/ship-dependency-lane.sh)
+  # as the belt-and-braces backstop run - workflow_dispatch is the
+  # documented exception to the job-token recursion rule and always
+  # creates runs. The dispatched run's "build.sh check-all -q" job
+  # reports the same verdict on the exact lane tree; the ruleset
+  # counts only the pull request's own check suite, so this run is
+  # the backstop that reports even when the approval is refused.
+  workflow_dispatch:
 
 permissions:
   contents: read
