@@ -133,16 +133,22 @@ needed).
 The maintenance lane (`Cosmic Dragon Guard - Dependency Maintenance`,
 cron `0 3 * * 0` - Sunday 03:00 UTC = 10:00 WIB, night-consistent-1)
 runs the refresher after the dependency sweep's clippy and before the
-commit phase - the owner's sequencing law: the address refresh rides
+ship phase - the owner's sequencing law: the address refresh rides
 AFTER the dependency update finishes, and the one weekly commit
 carries deps AND addresses, with the refresher's note in the commit
 body. The two-phase privilege model is unchanged: validate stays
-read-only (the note and manifest travel as an artifact), commit stays
-contents:write and stages only the lockfile walk plus exactly the
-refresh manifest. What changed with night-simple-2 is the commit
-phase's credential: it checks out with the `MAINTENANCE_PAT` secret,
-because the estate ruleset declines a `github-actions[bot]`-identity
-push with GH013 rule violations and the PAT rides the owner's bypass.
+read-only (the note and manifest travel as an artifact), the ship job
+stays contents:write and stages only the lockfile walk plus exactly the
+refresh manifest. What changed with night-independent-4 is the
+landing: the retired night-simple-2 credential (a checkout with the
+`MAINTENANCE_PAT` secret riding the ruleset bypass) is gone with the
+secret and the emptied bypass list, and the lane now ships through a
+pull request armed with auto-merge - `scripts/ci/ship-dependency-lane.sh`
+pushes the lane branch, opens the lane pull request, approves the
+pending pull_request run, dispatches the fast lane, arms auto-merge,
+and rides the watchdog to the verdict. Green merges automatically; a
+red required check closes the pull request and deletes the branch
+(CALL OWNER - the owner decides the sweep, never the bot).
 
 The first catalog consumers, each a lane that swapped a hardcoded
 server for a resolver call:
