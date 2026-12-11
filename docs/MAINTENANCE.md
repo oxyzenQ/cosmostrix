@@ -47,7 +47,11 @@ fifteen workflows missing). The dormant-mode shape in one line:
 every push burns the full battery (strict build + test + clippy +
 fmt + deny + MSRV, the gate-keepers, Miri, CodeQL, Kani, Loom, fuzz,
 supermassive, supermassive-kernel, soak), the scheduled back-stop
-lanes share the estate-wide Sunday 10:00 WIB slot, and the publish
+lanes share the estate-wide Sunday 10:00 WIB slot, the daily lane
+janitor (lane-janitor.yml, same 10:00 WIB clock hour every day —
+verdict-less hygiene, night-independent-8) closes any unmerged
+dependency-lane pull request past its one-day TTL and sweeps the
+lane branches no open pull request claims, and the publish
 channels (release.yml, crates-io.yml) fire on tags and
 release events only.
 
@@ -97,7 +101,7 @@ cosmostrix is designed for long-term stability. The owner may go dormant for 5-1
 
 - No commits, no releases, no dependency updates during the dormant period.
 - CI continues running automatically: every test lane (CI, security audits, Miri, CodeQL, fuzz, model checking) fires on every push (night-fly-1, the owner's push-triggered law), and the maintenance-class lanes keep the estate-wide Sunday 10:00 WIB slot (night-consistent-1): dependency maintenance (`maintenance.yml`) and the determinism-anchored soak (`soak.yml`).
-- Issues and PRs may accumulate; the maintenance workflow handles stale management.
+- Issues and PRs may accumulate; the maintenance workflow handles stale management: the weekly lane supersedes leftovers, and the daily lane janitor (night-independent-8, lane-expiry.sh + lane-janitor.sh) closes any unmerged lane pull request past its one-day TTL and deletes the lane branches no open pull request claims.
 - The `Cargo.lock` is committed and immutable during dormancy — it is the single source of truth for dependency versions.
 
 ### What "returning from dormancy" means
