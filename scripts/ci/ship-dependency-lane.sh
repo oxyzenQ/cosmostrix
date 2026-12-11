@@ -40,6 +40,12 @@
 # or a lane branch behind - the supersede step closes and deletes
 # every stale one before this pass ships, so at most one lane pull
 # request exists at any time and a red Sunday never stacks debris.
+# The third state - a pull request that is neither merged nor red -
+# has a daily owner since night-independent-8: the lane janitor
+# (lane-janitor.yml, scripts/ci/lane-expiry.sh +
+# scripts/ci/lane-janitor.sh) closes any open lane pull request past
+# its TTL (one day by default) and sweeps every lane branch no open
+# pull request claims, so nothing waits for the next Sunday.
 #
 # The script must run from the repository root of the checked-out
 # default branch with the lane commit already made (it pushes the

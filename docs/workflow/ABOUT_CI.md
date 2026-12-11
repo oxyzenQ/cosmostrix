@@ -25,6 +25,7 @@ CI and release pipeline reference. Workflow files live under `.github/workflows/
 | `supermassive-kernel.yml` | every push (unfiltered) + manual dispatch | KVM micro-VM lanes on the five-minute law (night-T-1): two artifact builds (baseline-musl floor payload, pro-v3-musl best payload), then the REAL 2.6.27 minimum-kernel floor battery + the latest-mainline best-specs pty battery (night-dragon-maintenance-2) |
 | `resource-contract.yml` | every push (unfiltered) + manual dispatch | The realtime resource contract test (night-cyber-blade-4): one artifact build, then the compiled release binary measured end to end at 10 Hz - cold start under a real pty, warmup, sustained full-rate benchmark - with every phase verified against the pinned thresholds (peak RSS 8192 KiB, sustained RSS drift 512 KiB, CPU share, threads, fd delta, major faults); the measurement window is capped at 300 s by the harness, the ten-minute ceiling holds per job, and the harness (`scripts/bench/resource_contract.py`) owns the law while this file only schedules and budgets it |
 | `soak.yml` | weekly cron (Sun 03:00 UTC / 10:00 WIB) + manual dispatch (maintenance-class lane, night-fly-1) | The 24h determinism-anchored soak (night-frontier-Z6, S5): one long-lived headless render inside the replay-digest anchor (INNOVATIONS entry 32) + the /proc RSS/fd leak census; hosted profile 150 min, `soak_minutes=1440` dispatches the real 24h window on a self-hosted runner — the harness law lives in `scripts/depth/soak_determinism.sh`, this file only schedules and budgets it |
+| `lane-janitor.yml` | daily cron (03:00 UTC / 10:00 WIB) + manual dispatch | The lane janitor (night-independent-8, the zejtron contract ported): two measured hygiene passes on the Actions job token — `scripts/ci/lane-expiry.sh` closes every open `chore/deps-weekly-*` pull request older than the TTL (default 86400 s, one day; a draft is the owner's parking brake and is never closed; a pull request cannot be deleted through the API, so auto-close plus branch deletion is the honest anti-spam contract), then `scripts/ci/lane-janitor.sh` deletes every lane branch no open pull request claims (merged lanes included — GitHub's auto-delete setting never fires for a job-token merge — via the git refs endpoint, the nested-name law) so the never-linger law holds day-by-day, not week-by-week; the `expiry_sec` dispatch input is the owner's instant lever |
 
 Job naming: night-focus-1 (2026-11-30) landed the canonical local
 gate as its own job (id `check`), whose display name IS the literal
@@ -95,7 +96,13 @@ and gitbot-audit lanes). Two lanes keep the estate-wide Sunday
 10:00 WIB slot (night-consistent-1): `maintenance.yml` (dependency
 maintenance) and `soak.yml` (the endurance lane whose long window IS
 the test — one long-lived process that cannot be micro-split into
-per-push shards without falsifying it).
+per-push shards without falsifying it). One scheduled lane rides the
+same clock hour every day (night-independent-8): `lane-janitor.yml`
+is verdict-less hygiene — expired lane pull requests and deleted
+lane branches, no verdict for the owner to read — so it joins the
+03:00 UTC hour daily instead of the Sunday verdict sweep, and its
+tip-age guard makes the Sunday overlap with the sweep itself
+harmless.
 
 Incident (2026-09-13, commit 5553174): a push touching only
 `test/engine/cosmic_dragon_engine/cloud/tests/tests_black_hole/infall.rs`

@@ -148,7 +148,14 @@ pushes the lane branch, opens the lane pull request, approves the
 pending pull_request run, dispatches the fast lane, arms auto-merge,
 and rides the watchdog to the verdict. Green merges automatically; a
 red required check closes the pull request and deletes the branch
-(CALL OWNER - the owner decides the sweep, never the bot).
+(CALL OWNER - the owner decides the sweep, never the bot). The third
+state - a pull request that is neither merged nor red - has a daily
+owner since night-independent-8: the lane janitor (lane-janitor.yml,
+scripts/ci/lane-expiry.sh + scripts/ci/lane-janitor.sh, the zejtron
+contract ported) closes any open lane pull request past its TTL (one
+day by default) and the branch sweep deletes every lane branch no
+open pull request claims, so an unapproved lane pull request can
+never accumulate.
 
 The first catalog consumers, each a lane that swapped a hardcoded
 server for a resolver call:

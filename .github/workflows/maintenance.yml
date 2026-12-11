@@ -35,6 +35,13 @@
 # branch automatically - the owner's Sunday posture is hands off while
 # everything is green, and one decision (CALL OWNER) while it is not.
 #
+# The third state - a lane pull request that is neither merged nor
+# red - has a daily owner since night-independent-8: the lane janitor
+# (lane-janitor.yml) expires any open chore/deps-weekly-* pull
+# request past its TTL (default one day) and sweeps the lane branches
+# no open pull request claims, so an unapproved lane pull request can
+# never accumulate.
+#
 # The whole ship rides the Actions job token: contents:write pushes
 # the lane branch, pull-requests:write opens/closes/merges the lane
 # pull request, actions:write approves the pending pull_request run
