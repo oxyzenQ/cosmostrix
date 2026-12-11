@@ -496,7 +496,9 @@ parity: D0 runtime-identity, D1 embedded-marker, D2 anchor-integrity,
 D3 binary-self-hash, D4 engine-oracle) with a `SIGNATURE: AUTHENTIC
 (5/5 depths
 verified)` verdict and exit code 2 on tamper, so scripts can gate on
-it. Advanced form 4 (2026-11-13) retires the `--sig` flag spelling —
+it (the exit law moved to the estate shape in night-independent-9:
+only AUTHENTIC exits 0, both non-authentic classes exit 1). Advanced
+form 4 (2026-11-13) retires the `--sig` flag spelling —
 `sig` is a SUBCOMMAND dispatched pre-clap (zero arguments; extra
 arguments get a clap-shaped refusal, exit 0 authentic / 2 tamper) —
 and brands the surfaces: the `sig` banner rides the bold brand purple
@@ -519,7 +521,9 @@ to a commit the pinned key signed, so with the key verified
 out-of-band and releases cut from signed tags, the chain runs key to
 tag to commit to binary with no silent channel left. Fail-closed is
 the law: unsigned, wrong-key, no-key, bad-signature, no-vcs,
-unavailable and the unstamped default all FAIL by name — since
+unavailable and the unstamped default all REFUSE by name (the
+three-state word since night-independent-9, the zejtron parity pass:
+pass / unavailable / refused, never a boolean) — since
 night-hit-2 a tree on an unsigned HEAD reads
 `SIGNATURE: UNSIGNED (5/6 depths verified)` with exit 1 (a missing
 provenance link, not a modification: every integrity depth above
@@ -585,11 +589,15 @@ Verifier: `cosmostrix -V | grep Depth-matrix` must show
 `status=verified` and a `b3:` anchor on any genuine build;
 `cosmostrix sig` ends `SIGNATURE: AUTHENTIC (6/6 depths verified)`
 and exits 0 when the build's HEAD is signed by the pinned maintainer
-key, `SIGNATURE: UNSIGNED (5/6 depths verified)` with a D5 FAIL naming
+key, `SIGNATURE: UNSIGNED (5/6 depths verified)` with a D5 refusal naming
 the shape and exit 1 when the only missing link is the GPG binding
 (night-hit-2: a missing provenance link, not a modification), and
-`SIGNATURE: TAMPERED` with exit 2 on any anomalous stamp or patched
-depth (all honest verdicts for their build); and `strings
+`SIGNATURE: TAMPERED` naming the refusing depth with exit 1 on any
+anomalous stamp or patched depth — the night-independent-9 estate law
+(zejtron parity): only AUTHENTIC exits 0, and a depth that cannot run
+on the host renders `unavailable` and never fails the verdict
+(`cosmostrix sig --print-json` speaks the same matrix as one jq-ready
+JSON line; all honest verdicts for their build); and `strings
 ./cosmostrix | grep rezky_nightky` must find NOTHING (the
 mark is masked at rest); the unit suites pin the materialization
 oracles, the strings-invisibility floor, the const-vs-runtime
@@ -772,7 +780,8 @@ blake3 digest, compared against a compile-time pinned
 `[u8; 32]` vector. The depth ladder rises from an identity proof to
 a capability proof: `cosmostrix sig` reports the fifth row
 `D4 engine-oracle` (pass names the recomputed digest; a mismatch
-names the divergence and flips the verdict to TAMPERED, exit 2), and
+names the divergence and flips the verdict to TAMPERED, exit 1 —
+the night-independent-9 estate law), and
 `--doctor` carries the same verdict as an `Engine oracle` section so
 a user can quote a verified render contract next to the build
 identity. Cost discipline, kept honest: milliseconds,
