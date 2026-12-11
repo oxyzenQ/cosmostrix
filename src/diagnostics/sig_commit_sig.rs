@@ -8,6 +8,15 @@
 //! reference), adapted to cosmostrix's diagnostics tree and env
 //! naming (`COSMOSTRIX_VCS_COMMIT_SIG`).
 //!
+//! night-independent-9 (the zejtron parity pass): the verdict now
+//! speaks the ladder's three-state `DepthStatus` (pass / unavailable
+//! / refused) instead of a boolean — every non-verified stamp state
+//! is a REFUSAL (the row ran and contradicts the provenance claim,
+//! or names the state that cannot bind), never an unavailability,
+//! and the sentence bodies ride ASCII hyphens exactly as the zejtron
+//! sibling renders them, so a diff between the two tools' D5 rows
+//! reads as a domain difference, never a contract drift.
+//!
 //! The gap this row closes (the supply-chain hole the owner's
 //! adversarial review named): D0-D2 prove the ownership claim, D3
 //! fingerprints the whole image, D4 seals the engine's pinned replay
@@ -29,6 +38,8 @@
 //! The pinned fingerprint is the SAME file build/gpg.rs reads —
 //! `include_str!` on both sides, one source of truth, zero drift
 //! between the verifier and the reporter.
+
+use super::sig_report::DepthStatus;
 
 /// The maintainer's pinned primary key fingerprint (ed25519,
 /// `42A3798A67CAA831A6B3A9269877FF11433117A3`, long id
@@ -54,14 +65,14 @@ pub(crate) fn commit_signature_state(stamp: &str) -> &str {
     }
 }
 
-/// The D5 verdict: `(passed, detail)` for the sig ladder's
+/// The D5 verdict: `(status, detail)` for the sig ladder's
 /// commit-signature row. Every state of the build-time stamp maps to
 /// an honest sentence; only a verified match against the pinned
 /// fingerprint passes — unsigned, foreign-key, broken, missing and
-/// unknown all FAIL, naming their shape (the estate's
+/// unknown all REFUSE, naming their shape (the estate's
 /// fails-by-name law).
 #[must_use]
-pub(crate) fn commit_signature_verdict(stamp: &str, commit_sha: &str) -> (bool, String) {
+pub(crate) fn commit_signature_verdict(stamp: &str, commit_sha: &str) -> (DepthStatus, String) {
     let (state, evidence) = match stamp.split_once(':') {
         Some((state, evidence)) => (state, Some(evidence)),
         None => (stamp, None),
@@ -71,7 +82,7 @@ pub(crate) fn commit_signature_verdict(stamp: &str, commit_sha: &str) -> (bool, 
             let fpr = evidence.unwrap_or_default();
             if fpr == PINNED_MAINTAINER_KEY_FPR {
                 (
-                    true,
+                    DepthStatus::Pass,
                     format!(
                         "commit {commit_sha} carries a GPG signature by the pinned \
                          maintainer key {} (verified against the repo's pinned public \
@@ -84,9 +95,9 @@ pub(crate) fn commit_signature_verdict(stamp: &str, commit_sha: &str) -> (bool, 
                 // real but the signer is not the maintainer — the
                 // MITM shape, named by fingerprint.
                 (
-                    false,
+                    DepthStatus::Refused,
                     format!(
-                        "commit {commit_sha} is signed by {} — NOT the pinned \
+                        "commit {commit_sha} is signed by {} - NOT the pinned \
                          maintainer key {}",
                         short_fpr(fpr),
                         short_fpr(PINNED_MAINTAINER_KEY_FPR)
@@ -95,47 +106,47 @@ pub(crate) fn commit_signature_verdict(stamp: &str, commit_sha: &str) -> (bool, 
             }
         }
         "wrong-key" => (
-            false,
+            DepthStatus::Refused,
             format!(
-                "commit {commit_sha} carries a valid GPG signature by {} — NOT the \
+                "commit {commit_sha} carries a valid GPG signature by {} - NOT the \
                  pinned maintainer key {}",
                 short_fpr(evidence.unwrap_or("an unknown key")),
                 short_fpr(PINNED_MAINTAINER_KEY_FPR)
             ),
         ),
         "no-key" => (
-            false,
+            DepthStatus::Refused,
             format!(
                 "commit {commit_sha} carries a signature the pinned maintainer key \
-                 does not cover{} — not the maintainer's signature",
+                 does not cover{} - not the maintainer's signature",
                 evidence
                     .map(|fpr| format!(" (signed by {fpr})"))
                     .unwrap_or_default()
             ),
         ),
         "bad-signature" => (
-            false,
+            DepthStatus::Refused,
             format!(
                 "commit {commit_sha} carries a GPG signature that FAILED the \
                  cryptographic check"
             ),
         ),
         "unsigned" => (
-            false,
+            DepthStatus::Refused,
             format!(
-                "commit {commit_sha} carries NO GPG signature — the provenance \
+                "commit {commit_sha} carries NO GPG signature - the provenance \
                  chain stops at an unbound commit; bind releases to signed \
                  commits/tags"
             ),
         ),
         "no-vcs" => (
-            false,
-            "built from a source snapshot without VCS evidence — the commit \
+            DepthStatus::Refused,
+            "built from a source snapshot without VCS evidence - the commit \
              signature cannot be verified here"
                 .to_string(),
         ),
         "unavailable" => (
-            false,
+            DepthStatus::Refused,
             "signature evidence exists but the build machine could not verify \
              (git/gpg unavailable at build time)"
                 .to_string(),
@@ -144,8 +155,8 @@ pub(crate) fn commit_signature_verdict(stamp: &str, commit_sha: &str) -> (bool, 
         // this binary does not know: fail closed, never a silent
         // pass (the D4 missing-stamp law).
         other => (
-            false,
-            format!("no commit-signature verdict ({other}) — fail-closed"),
+            DepthStatus::Refused,
+            format!("no commit-signature verdict ({other}) - fail-closed"),
         ),
     }
 }
@@ -196,8 +207,8 @@ mod tests {
 
     #[test]
     fn verified_stamp_with_pinned_key_passes() {
-        let (ok, detail) = commit_signature_verdict(&format!("verified:{PINNED}"), "089badd");
-        assert!(ok, "{detail}");
+        let (status, detail) = commit_signature_verdict(&format!("verified:{PINNED}"), "089badd");
+        assert_eq!(status, DepthStatus::Pass, "{detail}");
         assert!(detail.contains("089badd"), "names the commit: {detail}");
         assert!(
             detail.contains("9877FF11433117A3"),
@@ -213,8 +224,12 @@ mod tests {
     fn verified_stamp_with_foreign_key_fails_by_name() {
         // The MITM shape: a real VALIDSIG by some other key.
         let foreign = "0123456789ABCDEF0123456789ABCDEF01234567";
-        let (ok, detail) = commit_signature_verdict(&format!("verified:{foreign}"), "deadbee");
-        assert!(!ok, "a foreign signer must fail: {detail}");
+        let (status, detail) = commit_signature_verdict(&format!("verified:{foreign}"), "deadbee");
+        assert_eq!(
+            status,
+            DepthStatus::Refused,
+            "a foreign signer must refuse: {detail}"
+        );
         assert!(detail.contains("NOT the pinned maintainer key"), "{detail}");
         assert!(
             detail.contains("9877FF11433117A3"),
@@ -224,28 +239,33 @@ mod tests {
 
     #[test]
     fn wrong_key_stamp_fails_by_name() {
-        let (ok, detail) = commit_signature_verdict("wrong-key:AAAA9877FF11433117A3", "cafeba1");
-        assert!(!ok, "{detail}");
+        let (status, detail) =
+            commit_signature_verdict("wrong-key:AAAA9877FF11433117A3", "cafeba1");
+        assert_eq!(status, DepthStatus::Refused, "{detail}");
         assert!(detail.contains("NOT the pinned maintainer key"), "{detail}");
     }
 
     #[test]
     fn no_key_stamp_fails_naming_the_signer() {
-        let (ok, detail) = commit_signature_verdict("no-key:FFFF9877FF11433117A3", "cafeba1");
-        assert!(!ok, "{detail}");
+        let (status, detail) = commit_signature_verdict("no-key:FFFF9877FF11433117A3", "cafeba1");
+        assert_eq!(status, DepthStatus::Refused, "{detail}");
         assert!(detail.contains("does not cover"), "{detail}");
         assert!(
             detail.contains("signed by FFFF9877FF11433117A3"),
             "{detail}"
         );
-        let (ok, _) = commit_signature_verdict("no-key", "cafeba1");
-        assert!(!ok, "evidenceless no-key also fails");
+        let (status, _) = commit_signature_verdict("no-key", "cafeba1");
+        assert_eq!(
+            status,
+            DepthStatus::Refused,
+            "evidenceless no-key also refuses"
+        );
     }
 
     #[test]
     fn bad_signature_stamp_fails() {
-        let (ok, detail) = commit_signature_verdict("bad-signature", "cafeba1");
-        assert!(!ok, "{detail}");
+        let (status, detail) = commit_signature_verdict("bad-signature", "cafeba1");
+        assert_eq!(status, DepthStatus::Refused, "{detail}");
         assert!(
             detail.contains("FAILED the cryptographic check"),
             "{detail}"
@@ -255,20 +275,20 @@ mod tests {
     #[test]
     fn unsigned_stamp_fails_with_the_binding_directive() {
         // The most common honest state on main: HEAD unsigned (agent
-        // pushes, rebases) — the row FAILS and says what to do.
-        let (ok, detail) = commit_signature_verdict("unsigned", "6d71e6c");
-        assert!(!ok, "{detail}");
+        // pushes, rebases) — the row REFUSES and says what to do.
+        let (status, detail) = commit_signature_verdict("unsigned", "6d71e6c");
+        assert_eq!(status, DepthStatus::Refused, "{detail}");
         assert!(detail.contains("NO GPG signature"), "{detail}");
         assert!(detail.contains("bind releases to signed"), "{detail}");
     }
 
     #[test]
     fn no_vcs_and_unavailable_stamps_fail_honestly() {
-        let (ok, detail) = commit_signature_verdict("no-vcs", "unknown");
-        assert!(!ok, "{detail}");
+        let (status, detail) = commit_signature_verdict("no-vcs", "unknown");
+        assert_eq!(status, DepthStatus::Refused, "{detail}");
         assert!(detail.contains("without VCS evidence"), "{detail}");
-        let (ok, detail) = commit_signature_verdict("unavailable", "unknown");
-        assert!(!ok, "{detail}");
+        let (status, detail) = commit_signature_verdict("unavailable", "unknown");
+        assert_eq!(status, DepthStatus::Refused, "{detail}");
         assert!(detail.contains("could not verify"), "{detail}");
     }
 
@@ -278,8 +298,12 @@ mod tests {
         // foreign build path) and any future grammar this binary does
         // not know: never a silent pass.
         for stamp in ["unstamped", "future-state:whatever", ""] {
-            let (ok, detail) = commit_signature_verdict(stamp, "abc1234");
-            assert!(!ok, "stamp {stamp:?} must fail closed: {detail}");
+            let (status, detail) = commit_signature_verdict(stamp, "abc1234");
+            assert_eq!(
+                status,
+                DepthStatus::Refused,
+                "stamp {stamp:?} must refuse closed: {detail}"
+            );
         }
     }
 

@@ -576,16 +576,21 @@ Diagnostics:
       plus the commit-signature binding (the commit the binary was built
       from is GPG-signed by the pinned maintainer key, verified at build
       time). A build on a signed HEAD ends `SIGNATURE: AUTHENTIC (6/6
-      depths verified)`; a build on an unsigned HEAD fails D5 by name
-      (5/6) — both are the honest verdict for their build.
-      Exit codes: 0 = AUTHENTIC (6/6), 1 = UNSIGNED (the honest 5/6
-      verdict on a build whose commit carries no GPG signature), 2 =
-      tamper — scripts can gate on all three. `sig` is a
-      subcommand: run it alone, it takes no arguments (`cosmostrix sig`;
-      the retired --sig flag spelling is no longer a valid flag). See
-      docs/INNOVATIONS.md entry 31 for the mechanism and its honest
-      limits.
+      depths verified)`; a build on an unsigned HEAD refuses D5 by name
+      (5/6) — both are the honest verdict for their build. A depth that
+      cannot run here renders `unavailable` with its reason and never
+      fails the verdict; a contradicting depth renders `refused` and the
+      verdict names it.
+      Exit codes (the zejtron estate law): 0 = AUTHENTIC (the only
+      green exit), 1 = UNSIGNED and TAMPERED alike (a refused depth is
+      a failed gate, with a labeled error line on stderr), 2 = usage.
+      `sig` is a subcommand (`signature` is its alias) and takes one
+      option: `--print-json` prints the same matrix as one jq-ready
+      JSON line (the retired --sig flag spelling is no longer a valid
+      flag). See docs/INNOVATIONS.md entry 31 for the mechanism and
+      its honest limits.
       cosmostrix sig
+      cosmostrix sig --print-json
   --bench-cosmetics
       Benchmark the bench-skipped cosmetics paths: message overlay +
       HUD write into the measured frame (use with --benchmark).

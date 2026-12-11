@@ -205,15 +205,17 @@ fi
 # is unsigned-only, never a general 5/6 pass.
 # Sync duty (the zylaxion night): the 6/6 literal below is pinned by
 # the sig_report self-test (src/diagnostics/sig_report.rs) — bump
-# that test and this grep together.
+# that test and this grep together. The refusal word is `refused`
+# (night-independent-9, the zejtron three-state law: pass /
+# unavailable / refused - `FAIL` no longer renders anywhere).
 sig_output="$("${BINARY}" sig)" || true
 if ! grep -aFq "SIGNATURE: AUTHENTIC (6/6 depths verified)" <<<"${sig_output}"; then
 	d5_line="$(grep -aF "D5 commit-signature" <<<"${sig_output}" || true)"
 	if grep -aqF "carries NO GPG signature" <<<"${d5_line}" &&
-		grep -aqF " FAIL " <<<"${d5_line}" &&
-		[[ "$(grep -acF " FAIL " <<<"${sig_output}")" -eq 1 ]]; then
+		grep -aqF " refused " <<<"${d5_line}" &&
+		[[ "$(grep -acF " refused " <<<"${sig_output}")" -eq 1 ]]; then
 		echo "warning: DEV-MODE INSTALL - the build sits on an unsigned HEAD." >&2
-		echo "  D5 (commit-signature) is the only failing depth: the binary's own" >&2
+		echo "  D5 (commit-signature) is the only refusing depth: the binary's own" >&2
 		echo "  identity, anchor, self-hash and pinned replay all verified, but the" >&2
 		echo "  commit provenance is unbound (development commits are not GPG-signed)." >&2
 		echo "  A release cut signs the commit/tag - rebuild then for the full 6/6." >&2
@@ -242,8 +244,8 @@ if ! /usr/bin/"${cosmostrix}" sig | grep -aFq "SIGNATURE: AUTHENTIC (6/6 depths 
 	inst_sig="$(/usr/bin/"${cosmostrix}" sig)" || true
 	inst_d5="$(grep -aF "D5 commit-signature" <<<"${inst_sig}" || true)"
 	if grep -aqF "carries NO GPG signature" <<<"${inst_d5}" &&
-		grep -aqF " FAIL " <<<"${inst_d5}" &&
-		[[ "$(grep -acF " FAIL " <<<"${inst_sig}")" -eq 1 ]]; then
+		grep -aqF " refused " <<<"${inst_d5}" &&
+		[[ "$(grep -acF " refused " <<<"${inst_sig}")" -eq 1 ]]; then
 		echo "   sig: DEV MODE - 5/6 depths verified (D5: unsigned HEAD, the pre-install verdict)" >&2
 	else
 		echo "error: the installed binary fails the six-depth signature report." >&2

@@ -86,20 +86,37 @@ pub(crate) fn expand_argv_shorthands(argv: &[std::ffi::OsString]) -> Vec<std::ff
         // text or a value, not a command (`cosmostrix -m sig` stays a
         // message). The retired `--sig` flag spelling exists nowhere —
         // clap reports it like any unknown flag, which is exactly the
-        // contract: subcommand only. Extra tokens after `sig` are
-        // refused with a clap-shaped error (the report takes no
-        // arguments; the same refusal lane as the attached-value
-        // guard). Exit codes: 0 authentic, 1 unsigned (missing
-        // provenance link, night-hit-2), 2 tamper (print_sig_report
-        // owns both non-zero exits) — the install gate greps the
-        // AUTHENTIC verdict.
-        if i == 1 && arg == "sig" {
+        // contract: subcommand only.
+        //
+        // night-independent-9 (the zejtron parity pass): `signature`
+        // rides as the subcommand's alias (the sibling's clap alias,
+        // same spelling), and `--print-json` is the ONE accepted
+        // option — the estate's universal typed-JSON law, the depth
+        // matrix as one jq-ready line. Every other extra token is
+        // still refused with a clap-shaped error. Exit codes: 0
+        // authentic; 1 unsigned AND tamper (the zejtron law — only
+        // AUTHENTIC exits 0, fail_lane owns both non-zero exits and
+        // the labeled error line); 2 usage (the refusal below) — the
+        // install gate greps the AUTHENTIC verdict.
+        if i == 1 && (arg == "sig" || arg == "signature") {
+            let mut print_json = false;
             if let Some(extra) = argv.get(i + 1) {
-                die_sig_extra_arg(&extra.to_string_lossy());
+                if extra == "--print-json" {
+                    print_json = true;
+                    if let Some(more) = argv.get(i + 2) {
+                        die_sig_extra_arg(&more.to_string_lossy());
+                    }
+                } else {
+                    die_sig_extra_arg(&extra.to_string_lossy());
+                }
             }
-            crate::diagnostics::sig_report::print_sig_report();
-            // The authentic path reaches here (tamper exits 2 and
-            // unsigned exits 1 inside print_sig_report). Flush before
+            if print_json {
+                crate::diagnostics::sig_json::print_sig_json_report();
+            } else {
+                crate::diagnostics::sig_render::print_sig_report();
+            }
+            // The authentic path reaches here (both non-authentic
+            // classes exit 1 inside fail_lane). Flush before
             // exit: process::exit skips
             // the stdout destructor, and a piped report must not be
             // truncated by a still-buffered writer.
@@ -262,10 +279,12 @@ fn die_message_attached(token: &str, accepted: &str) -> ! {
 /// error so the UX matches the unknown-argument path. `sig` is a
 /// zero-argument command (zejtron parity): `cosmostrix sig --help` and
 /// `cosmostrix sig -m hello` are both refusals, not silent partials.
+/// night-independent-9: `--print-json` is the one accepted option
+/// (the estate's typed-JSON law), so the tip names it.
 fn die_sig_extra_arg(token: &str) -> ! {
     crate::ux::die_input_with_usage(format!(
-        "unexpected argument '{token}' found\n\n  tip: `sig` is a subcommand and takes no \
-         arguments — run `cosmostrix sig`"
+        "unexpected argument '{token}' found\n\n  tip: `sig` takes no arguments besides --print-json — run \
+         `cosmostrix sig` or `cosmostrix sig --print-json`"
     ))
 }
 
@@ -411,6 +430,11 @@ mod tests {
         assert_eq!(out, vec!["cosmostrix", "-m", "sig"]);
         let out = expand(&["cosmostrix", "-mb", "sig"]);
         assert_eq!(out, vec!["cosmostrix", "--message-border", "-m", "sig"]);
+        // night-independent-9: the `signature` alias obeys the same
+        // first-token-only law — a "signature" in value position is
+        // message text, never a command word.
+        let out = expand(&["cosmostrix", "-m", "signature"]);
+        assert_eq!(out, vec!["cosmostrix", "-m", "signature"]);
         // Not the first token: untouched (never a command word there).
         let out = expand(&["cosmostrix", "-v", "sig"]);
         assert_eq!(out, vec!["cosmostrix", "-v", "sig"]);

@@ -589,8 +589,11 @@ where
     out.push_str("},");
 }
 
-/// Push a JSON-escaped string value into the buffer.
-fn push_json_string(out: &mut String, s: &str) {
+/// Push a JSON-escaped string value into the buffer. Shared with the
+/// `sig --print-json` lane (night-independent-9): one escape
+/// implementation for every hand-written JSON surface, the estate's
+/// no-drift law (zejtron's evidence::json::write_string precedent).
+pub(crate) fn push_json_string(out: &mut String, s: &str) {
     out.push('"');
     for c in s.chars() {
         match c {

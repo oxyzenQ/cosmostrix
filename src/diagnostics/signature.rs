@@ -200,8 +200,10 @@ const AUTHORS_FINGERPRINT: u64 =
 
 /// Domain-separation tag framing the anchor payload. Mirror of the
 /// generator's ANCHOR_DOMAIN; rotating it changes every anchor value
-/// and must be done together with a generator re-run.
-const ANCHOR_DOMAIN: &[u8] = b"cosmostrix/depth-matrix/v1";
+/// and must be done together with a generator re-run. Rendered as the
+/// `payload_tag` field of the `sig --print-json` lane (zejtron parity:
+/// the sibling's JSON carries its own domain tag the same way).
+pub(crate) const ANCHOR_DOMAIN: &[u8] = b"cosmostrix/depth-matrix/v1";
 
 /// The embedded anchor (generator output, night-ux-orion-2 rotation
 /// over night-signature-advanced-3).
@@ -393,6 +395,13 @@ pub(crate) struct ProvenanceView {
     /// prefix — renderers add it). Equals `DEPTH_ANCHOR`'s hex exactly
     /// when `status=verified`.
     pub anchor_hex: String,
+    /// The fingerprint fold verdict alone (both FNV-64 digests match
+    /// their compile-time constants). Exposed separately from
+    /// `verified` since night-independent-9: the sig ladder's D2 row
+    /// splits its refusal sentence on exactly this seam (the
+    /// fingerprints hold but the anchor does not recompute vs the
+    /// fingerprint fold itself disagrees) — the zejtron contract.
+    pub fingerprints_ok: bool,
     /// The full verification verdict: fingerprints + binding + anchor.
     pub verified: bool,
 }
@@ -470,6 +479,7 @@ pub(crate) fn provenance_view() -> ProvenanceView {
         depth_line,
         authors,
         anchor_hex: hex32(&runtime_anchor),
+        fingerprints_ok,
         verified: status == "verified",
     }
 }
