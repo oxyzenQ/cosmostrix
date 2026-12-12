@@ -359,7 +359,7 @@ Every archive ships three checksums (classical SHA-512 plus BLAKE3-256 and quant
 
 ```bash
 REPO="oxyzenQ-systems/cosmostrix"
-TAG="v100.2.0"
+TAG="v100.2.1"
 PLATFORM="linux-amd64-v3-musl"
 
 # The retry contract (NIGHT-dinner-1): a transient GitHub-side 5xx must
